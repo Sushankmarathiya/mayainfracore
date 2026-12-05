@@ -25,7 +25,8 @@
 
 .admin-nav-tabs {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 28px;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 12px;

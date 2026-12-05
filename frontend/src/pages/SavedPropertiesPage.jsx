@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Building2, ArrowRight } from 'lucide-react';
 import PropertyCard from '../components/PropertyCard';
+import { StaggerContainer, StaggerItem } from '../components/MotionPrimitives';
 import api from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 
@@ -72,11 +73,13 @@ const SavedPropertiesPage = () => {
           </Link>
         </div>
       ) : (
-        <div className="properties-grid">
+        <StaggerContainer className="properties-grid" staggerDelay={0.08}>
           {savedList.map((prop) => (
-            <PropertyCard key={prop._id} property={prop} />
+            <StaggerItem key={prop._id}>
+              <PropertyCard property={prop} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
       )}
     </div>
   );

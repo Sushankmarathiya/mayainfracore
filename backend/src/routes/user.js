@@ -2,10 +2,10 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const Property = require('../models/Property');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, requireUser } = require('../middleware/auth');
 
-// All user routes require user authentication
-router.use(authenticate);
+// All user routes require customer/user authentication
+router.use(authenticate, requireUser);
 
 /**
  * @route   GET /api/user/profile

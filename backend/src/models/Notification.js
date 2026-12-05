@@ -32,6 +32,11 @@ const notificationSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    readBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId
+      }
+    ],
     readAt: {
       type: Date,
       default: null

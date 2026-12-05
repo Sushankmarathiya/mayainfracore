@@ -83,5 +83,44 @@ describe('Admin Module & Activity Log Tests', () => {
     expect(log).not.toBeNull();
     expect(log.adminName).toBe(adminUser.name);
   });
+
+  test('GET /api/user/profile - should reject admin token with 403 instead of crashing', async () => {
+    const res = await request(app)
+      .get('/api/user/profile')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('Chatbot & Notification endpoints - should return bot recommendations and support mark-read', async () => {
+    const botRes = await request(app)
+      .post('/api/chat/bot')
+      .send({
+        conversationId: 'bot_guest_test_1',
+        message: 'Show penthouses in Pune'
+      });
+
+    expect(botRes.status).toBe(201);
+    expect(botRes.body.success).toBe(true);
+    expect(botRes.body.data.botMessage.senderType).toBe('bot');
+    expect(botRes.body.data.botMessage.recommendations.length).toBeGreaterThanOrEqual(1);
+    expect(botRes.body.data.botMessage.quickReplies.length).toBeGreaterThanOrEqual(1);
+
+    const historyRes = await request(app).get('/api/chat/messages/bot_guest_test_1');
+    expect(historyRes.status).toBe(200);
+    expect(historyRes.body.data.length).toBe(2);
+
+    const clearRes = await request(app).delete('/api/chat/messages/bot_guest_test_1');
+    expect(clearRes.status).toBe(200);
+    expect(clearRes.body.success).toBe(true);
+
+    const notifReadAll = await request(app)
+      .put('/api/notifications/read-all')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(notifReadAll.status).toBe(200);
+    expect(notifReadAll.body.success).toBe(true);
+  });
 });
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus, Edit, Trash2, Eye, Search, Filter, X, Check,
   Building2, MapPin, CheckCircle, AlertTriangle
@@ -7,12 +8,16 @@ import {
 import api from '../../services/api';
 import { formatINR, formatDate } from '../../utils/formatters';
 import { PROPERTY_TYPES, LISTING_TYPES, PROPERTY_STATUSES, MAJOR_CITIES, POPULAR_AMENITIES } from '../../utils/constants';
+import { useAuth } from '../../hooks/useAuth';
+import { SPRING_SNAPPY } from '../../components/MotionPrimitives';
 
 const AdminProperties = () => {
+  const { isMainAdmin } = useAuth();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [newImageUrl, setNewImageUrl] = useState('');
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -48,6 +53,8 @@ const AdminProperties = () => {
       facing: 'East'
     },
     amenities: ['Clubhouse', '24/7 Security', 'Swimming Pool', 'Gym & Spa'],
+    images: [],
+    possessionDate: 'Ready to Move',
     isFeatured: false,
     isVerified: true
   };
@@ -78,12 +85,14 @@ const AdminProperties = () => {
   const handleOpenAdd = () => {
     setEditingId(null);
     setFormData(initialForm);
+    setNewImageUrl('');
     setErrorMsg('');
     setModalOpen(true);
   };
 
   const handleOpenEdit = (prop) => {
     setEditingId(prop._id);
+    setNewImageUrl('');
     setFormData({
       title: prop.title || '',
       description: prop.description || '',
@@ -91,6 +100,7 @@ const AdminProperties = () => {
       listingType: prop.listingType || 'Sale',
       status: prop.status || 'Available',
       price: prop.price || '',
+      possessionDate: prop.possessionDate || 'Ready to Move',
       location: {
         address: prop.location?.address || '',
         landmark: prop.location?.landmark || '',
@@ -110,11 +120,31 @@ const AdminProperties = () => {
         facing: prop.features?.facing || 'East'
       },
       amenities: prop.amenities || [],
+      images: prop.images || [],
       isFeatured: prop.isFeatured || false,
       isVerified: prop.isVerified !== undefined ? prop.isVerified : true
     });
     setErrorMsg('');
     setModalOpen(true);
+  };
+
+  const handleAddImageUrl = () => {
+    if (!newImageUrl.trim()) return;
+    setFormData((prev) => ({
+      ...prev,
+      images: [
+        ...(prev.images || []),
+        { url: newImageUrl.trim(), caption: prev.title || 'Property Photo', isFeatured: (prev.images || []).length === 0 }
+      ]
+    }));
+    setNewImageUrl('');
+  };
+
+  const handleRemoveImage = (idx) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: (prev.images || []).filter((_, i) => i !== idx)
+    }));
   };
 
   const handleDelete = async (propId, title) => {
@@ -196,12 +226,16 @@ const AdminProperties = () => {
         <Link to="/admin/inquiries" className="admin-tab-link">
           Client Inquiries
         </Link>
-        <Link to="/admin/main" className="admin-tab-link">
-          👑 Audit Logs & Analytics
-        </Link>
-        <Link to="/admin/management" className="admin-tab-link">
-          👥 Admin Team Management
-        </Link>
+        {isMainAdmin && (
+          <Link to="/admin/main" className="admin-tab-link">
+            👑 Audit Logs & Analytics
+          </Link>
+        )}
+        {isMainAdmin && (
+          <Link to="/admin/management" className="admin-tab-link">
+            👥 Admin Team Management
+          </Link>
+        )}
       </div>
 
       {successMsg && (
@@ -339,9 +373,21 @@ const AdminProperties = () => {
       </div>
 
       {/* Add / Edit Property Modal */}
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 18 }}
+              transition={SPRING_SNAPPY}
+              className="modal-content"
+            >
             <div className="modal-header">
               <h2 style={{ fontSize: '1.4rem', color: 'var(--primary)' }}>
                 {editingId ? 'Edit Property Listing' : 'Create New Luxury Property Listing'}
@@ -601,6 +647,40 @@ const AdminProperties = () => {
                 />
               </div>
 
+              {/* Property Images Manager */}
+              <div className="form-group">
+                <label className="form-label">Property Image URLs (Optional — curated photos applied if empty)</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="url"
+                    className="form-input"
+                    style={{ paddingLeft: '14px' }}
+                    placeholder="https://images.unsplash.com/..."
+                    value={newImageUrl}
+                    onChange={(e) => setNewImageUrl(e.target.value)}
+                  />
+                  <button type="button" className="btn btn-outline btn-sm" onClick={handleAddImageUrl} style={{ whiteSpace: 'nowrap' }}>
+                    + Add Image
+                  </button>
+                </div>
+                {formData.images && formData.images.length > 0 && (
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '10px' }}>
+                    {formData.images.map((img, idx) => (
+                      <div key={idx} style={{ position: 'relative', width: '88px', height: '62px', borderRadius: '6px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                        <img src={img.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(idx)}
+                          style={{ position: 'absolute', top: '2px', right: '2px', background: 'rgba(0,0,0,0.7)', color: '#fff', borderRadius: '50%', width: '18px', height: '18px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div style={{ display: 'flex', gap: '16px', marginTop: '10px' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem', cursor: 'pointer' }}>
                   <input
@@ -629,9 +709,10 @@ const AdminProperties = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

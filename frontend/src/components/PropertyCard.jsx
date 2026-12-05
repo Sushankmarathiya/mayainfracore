@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { MapPin, Bed, Bath, Maximize2, Heart, CheckCircle2 } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
 import { useAuth } from '../hooks/useAuth';
+import { SPRING_SNAPPY } from './MotionPrimitives';
 
 const PropertyCard = ({ property }) => {
-  const { isAuthenticated, isSavedProperty, toggleSavedProperty } = useAuth();
+  const { isAuthenticated, isAdmin, isSavedProperty, toggleSavedProperty } = useAuth();
   const isSaved = isSavedProperty(property._id);
 
   const handleFavoriteClick = (e) => {
@@ -13,6 +15,10 @@ const PropertyCard = ({ property }) => {
     e.stopPropagation();
     if (!isAuthenticated) {
       alert('Please log in with your phone number to save favorite properties.');
+      return;
+    }
+    if (isAdmin) {
+      alert('Favorites shortlist is available for customer accounts.');
       return;
     }
     toggleSavedProperty(property._id);
@@ -24,7 +30,12 @@ const PropertyCard = ({ property }) => {
       : 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80';
 
   return (
-    <div className="property-card">
+    <motion.div
+      className="property-card"
+      whileHover={{ y: -7 }}
+      transition={SPRING_SNAPPY}
+      style={{ height: '100%' }}
+    >
       <Link to={`/properties/${property._id}`} className="property-card-image-wrap">
         <img
           src={mainImage}
@@ -42,14 +53,18 @@ const PropertyCard = ({ property }) => {
           {property.isFeatured && <span className="badge badge-success">Featured</span>}
         </div>
 
-        {/* Save to Favorites Heart */}
-        <button
+        {/* Save to Favorites Heart with Pop Animation */}
+        <motion.button
+          whileHover={{ scale: 1.15 }}
+          whileTap={{ scale: 0.85 }}
+          animate={isSaved ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+          transition={{ duration: 0.3 }}
           className={`property-card-save-btn ${isSaved ? 'active' : ''}`}
           onClick={handleFavoriteClick}
           title={isSaved ? 'Remove from favorites' : 'Save to favorites'}
         >
           <Heart size={18} fill={isSaved ? '#ef4444' : 'none'} />
-        </button>
+        </motion.button>
 
         {/* Price Tag Overlay */}
         <div className="property-card-price-overlay">
@@ -111,9 +126,8 @@ const PropertyCard = ({ property }) => {
           </Link>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
 export default PropertyCard;
-

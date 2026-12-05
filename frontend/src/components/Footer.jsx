@@ -31,7 +31,7 @@ const Footer = () => {
             <li><Link to="/properties?propertyType=Apartment" style={{ color: '#94a3b8' }}>Luxury Apartments</Link></li>
             <li><Link to="/properties?propertyType=Villa" style={{ color: '#94a3b8' }}>Private Villas</Link></li>
             <li><Link to="/properties?propertyType=Penthouse" style={{ color: '#94a3b8' }}>Signature Penthouses</Link></li>
-            <li><Link to="/chat" style={{ color: '#94a3b8' }}>Live Support Chat</Link></li>
+            <li><Link to="/chat" style={{ color: '#94a3b8' }}>Maya AI Chatbot</Link></li>
           </ul>
         </div>
 

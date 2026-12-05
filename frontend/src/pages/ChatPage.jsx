@@ -1,34 +1,83 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageSquare, Send, Bot, Shield, User, Clock, Building } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Send, Bot, RotateCcw, Sparkles, MapPin } from 'lucide-react';
 import { useChat } from '../hooks/useChat';
 import { useAuth } from '../hooks/useAuth';
-import { formatTimeAgo } from '../utils/formatters';
+import { formatINR, formatTimeAgo } from '../utils/formatters';
+import { LUXURY_EASE } from '../components/MotionPrimitives';
+
+const STARTER_PROMPTS = [
+  'Show Featured Properties',
+  '3 BHK Apartments in Mumbai',
+  'Show Luxury Villas',
+  'Properties under ₹2 Cr',
+  'Calculate Home Loan EMI for ₹1.5 Cr',
+  'How to schedule a site visit?'
+];
+
+const renderFormattedText = (text = '') => {
+  return text.split('\n').map((line, idx) => {
+    const parts = line.split(/(\*\*.*?\*\*)/g);
+    return (
+      <div key={idx} style={{ marginBottom: idx < text.split('\n').length - 1 ? '4px' : 0 }}>
+        {parts.map((part, pIdx) =>
+          part.startsWith('**') && part.endsWith('**') ? (
+            <strong key={pIdx}>{part.slice(2, -2)}</strong>
+          ) : (
+            <span key={pIdx}>{part}</span>
+          )
+        )}
+      </div>
+    );
+  });
+};
 
 const ChatPage = () => {
   const [inputText, setInputText] = useState('');
-  const { messages, loading, sendMessage } = useChat();
+  const { messages, loading, isTyping, sendMessage, clearChat } = useChat();
   const { user, admin } = useAuth();
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, isTyping]);
 
   const handleSend = async (e) => {
     e.preventDefault();
-    if (!inputText.trim()) return;
+    if (!inputText.trim() || isTyping) return;
     const text = inputText;
     setInputText('');
     await sendMessage(text);
   };
 
+  const handleQuickPrompt = async (prompt) => {
+    if (isTyping) return;
+    await sendMessage(prompt);
+  };
+
+  const lastBotMsg = [...messages].reverse().find((m) => m.senderType === 'bot');
+  const activeQuickReplies =
+    messages.length === 0
+      ? STARTER_PROMPTS
+      : lastBotMsg?.quickReplies?.length > 0
+        ? lastBotMsg.quickReplies
+        : [];
+
   return (
     <div style={{ maxWidth: '960px', margin: '40px auto 80px', padding: '0 24px' }}>
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Real-Time Support & Property Advisory</h1>
-        <p style={{ color: 'var(--text-muted)' }}>
-          Direct channel with Maya Infracore's client relationship team. Ask questions regarding project handovers, pricing, financing, or customized requirements.
-        </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Maya AI Property Chatbot</h1>
+          <p style={{ color: 'var(--text-muted)' }}>
+            Instant automated assistance to discover properties by city or budget, compute EMIs, and book site visits.
+          </p>
+        </div>
+        {messages.length > 0 && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={clearChat}>
+            <RotateCcw size={15} /> New Conversation
+          </button>
+        )}
       </div>
 
       <div
@@ -43,10 +92,10 @@ const ChatPage = () => {
           height: '650px'
         }}
       >
-        {/* Chat Header */}
+        {/* Chatbot Header */}
         <div
           style={{
-            padding: '20px 24px',
+            padding: '18px 24px',
             background: 'linear-gradient(135deg, var(--primary), #1e293b)',
             color: '#ffffff',
             display: 'flex',
@@ -67,18 +116,20 @@ const ChatPage = () => {
                 color: '#ffffff'
               }}
             >
-              <MessageSquare size={24} />
+              <Bot size={26} />
             </div>
             <div>
-              <div style={{ fontWeight: '700', fontSize: '1.1rem' }}>Maya Advisory Live Desk</div>
+              <div style={{ fontWeight: '700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                Maya AI Real Estate Assistant <Sparkles size={15} color="#fbbf24" />
+              </div>
               <div style={{ fontSize: '0.8rem', color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
-                Real-time active connection
+                24/7 Automated Property & EMI Concierge
               </div>
             </div>
           </div>
           <div style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>
-            {admin ? `Rep: ${admin.name}` : user ? `User: ${user.name || user.phone}` : 'Guest Visitor'}
+            {admin ? `Admin: ${admin.name}` : user ? `User: ${user.name || user.phone}` : 'Guest Visitor'}
           </div>
         </div>
 
@@ -96,35 +147,36 @@ const ChatPage = () => {
         >
           {loading ? (
             <div style={{ textAlign: 'center', margin: 'auto', color: 'var(--text-muted)' }}>
-              Loading message history...
+              Loading chatbot session...
             </div>
           ) : messages.length === 0 ? (
             <div style={{ textAlign: 'center', margin: 'auto', color: 'var(--text-muted)' }}>
-              <Bot size={48} style={{ color: 'var(--accent)', margin: '0 auto 12px' }} />
-              <h3>Welcome to Maya Infracore Live Support</h3>
-              <p style={{ maxWidth: '400px', margin: '8px auto', fontSize: '0.9rem' }}>
-                Type your inquiry below to connect with an executive advisor in real time.
+              <Bot size={52} style={{ color: 'var(--accent)', margin: '0 auto 12px' }} />
+              <h3 style={{ color: 'var(--primary)' }}>Welcome to Maya AI Assistant</h3>
+              <p style={{ maxWidth: '460px', margin: '8px auto', fontSize: '0.92rem' }}>
+                Ask a question below or pick a quick prompt to get instant property matches, RERA info, or EMI estimates.
               </p>
             </div>
           ) : (
             messages.map((m) => {
-              const isMe =
-                (admin && m.senderType === 'admin') ||
-                (!admin && m.senderType === 'user');
+              const isUser = m.senderType === 'user';
 
               return (
-                <div
-                  key={m._id || Math.random()}
+                <motion.div
+                  key={m._id}
+                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.25, ease: LUXURY_EASE }}
                   style={{
-                    alignSelf: isMe ? 'flex-end' : 'flex-start',
-                    maxWidth: '75%',
+                    alignSelf: isUser ? 'flex-end' : 'flex-start',
+                    maxWidth: '78%',
                     display: 'flex',
                     flexDirection: 'column',
-                    alignItems: isMe ? 'flex-end' : 'flex-start'
+                    alignItems: isUser ? 'flex-end' : 'flex-start'
                   }}
                 >
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-light)', marginBottom: '3px' }}>
-                    {m.senderName} {m.senderType === 'admin' ? '🛡️ (Advisor)' : ''}
+                    {isUser ? 'You' : '🤖 Maya AI Assistant'}
                   </span>
                   <div
                     style={{
@@ -132,23 +184,97 @@ const ChatPage = () => {
                       borderRadius: '16px',
                       fontSize: '0.92rem',
                       lineHeight: '1.5',
-                      background: isMe ? 'var(--primary)' : '#ffffff',
-                      color: isMe ? '#ffffff' : 'var(--text-main)',
-                      border: isMe ? 'none' : '1px solid var(--border-color)',
+                      background: isUser ? 'var(--primary)' : '#ffffff',
+                      color: isUser ? '#ffffff' : 'var(--text-main)',
+                      border: isUser ? 'none' : '1px solid var(--border-color)',
                       boxShadow: 'var(--shadow-sm)'
                     }}
                   >
-                    {m.message}
+                    {renderFormattedText(m.message)}
+
+                    {m.recommendations && m.recommendations.length > 0 && (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginTop: '12px' }}>
+                        {m.recommendations.map((prop) => (
+                          <Link
+                            key={prop._id}
+                            to={`/properties/${prop._id}`}
+                            style={{
+                              display: 'flex',
+                              gap: '10px',
+                              padding: '10px',
+                              borderRadius: '10px',
+                              background: '#f8fafc',
+                              border: '1px solid var(--border-color)',
+                              alignItems: 'center'
+                            }}
+                          >
+                            <img
+                              src={prop.image}
+                              alt={prop.title}
+                              style={{ width: '64px', height: '64px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
+                            />
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {prop.title}
+                              </div>
+                              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <MapPin size={12} /> {prop.city} • {prop.bedrooms ? `${prop.bedrooms} BHK` : prop.propertyType}
+                              </div>
+                              <div style={{ fontWeight: '800', fontSize: '0.86rem', color: 'var(--accent)', marginTop: '3px' }}>
+                                {formatINR(prop.price)}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <span style={{ fontSize: '0.7rem', color: 'var(--text-light)', marginTop: '3px' }}>
                     {formatTimeAgo(m.createdAt)}
                   </span>
-                </div>
+                </motion.div>
               );
             })
           )}
+
+          {isTyping && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              style={{ alignSelf: 'flex-start', padding: '12px 16px', borderRadius: '14px', background: '#ffffff', border: '1px solid var(--border-color)', fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '10px' }}
+            >
+              <span>Maya AI is searching listings</span>
+              <span className="typing-dots">
+                <span /><span /><span />
+              </span>
+            </motion.div>
+          )}
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Quick Reply Chips */}
+        {activeQuickReplies.length > 0 && (
+          <div style={{ padding: '10px 20px', background: '#ffffff', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {activeQuickReplies.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => handleQuickPrompt(prompt)}
+                style={{
+                  fontSize: '0.78rem',
+                  fontWeight: '600',
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  background: '#fef3c7',
+                  color: '#92400e',
+                  border: '1px solid #fde68a'
+                }}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Input Bar */}
         <form
@@ -165,17 +291,17 @@ const ChatPage = () => {
             type="text"
             className="form-input"
             style={{ flex: 1, padding: '12px 16px' }}
-            placeholder="Type your question or query here..."
+            placeholder="Ask Maya AI anything about properties, pricing, cities, or EMIs..."
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
           />
           <button
             type="submit"
-            disabled={!inputText.trim()}
+            disabled={!inputText.trim() || isTyping}
             className="btn btn-accent"
             style={{ padding: '0 24px' }}
           >
-            <Send size={18} /> Send
+            <Send size={18} /> Ask AI
           </button>
         </form>
       </div>
@@ -184,4 +310,3 @@ const ChatPage = () => {
 };
 
 export default ChatPage;
-

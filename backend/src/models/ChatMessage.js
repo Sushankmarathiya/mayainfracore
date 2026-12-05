@@ -9,7 +9,7 @@ const chatMessageSchema = new mongoose.Schema(
     },
     senderType: {
       type: String,
-      enum: ['user', 'admin', 'system'],
+      enum: ['user', 'bot', 'admin', 'system'],
       default: 'user'
     },
     senderId: {
@@ -29,6 +29,20 @@ const chatMessageSchema = new mongoose.Schema(
       ref: 'Property',
       default: null
     },
+    recommendations: [
+      {
+        _id: { type: mongoose.Schema.Types.ObjectId, ref: 'Property' },
+        title: String,
+        city: String,
+        price: Number,
+        propertyType: String,
+        listingType: String,
+        bedrooms: Number,
+        carpetAreaSqFt: Number,
+        image: String
+      }
+    ],
+    quickReplies: [{ type: String }],
     read: {
       type: Boolean,
       default: false

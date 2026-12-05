@@ -1,8 +1,10 @@
 import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import ChatWidget from './components/ChatWidget';
+import { ScrollProgressBar, PageTransition } from './components/MotionPrimitives';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import PropertyListPage from './pages/PropertyListPage';
@@ -59,93 +61,97 @@ function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
-    <div className="app-container">
-      <Navigation />
-      <main className="main-content">
-        <Routes>
-          {/* Public Visitor Routes */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/properties" element={<PropertyListPage />} />
-          <Route path="/properties/:id" element={<PropertyDetailPage />} />
-          <Route path="/chat" element={<ChatPage />} />
+    <MotionConfig reducedMotion="user">
+      <div className="app-container">
+        <ScrollProgressBar />
+        <Navigation />
+        <main className="main-content">
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              {/* Public Visitor Routes */}
+              <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
+              <Route path="/login" element={<PageTransition><LoginPage /></PageTransition>} />
+              <Route path="/properties" element={<PageTransition><PropertyListPage /></PageTransition>} />
+              <Route path="/properties/:id" element={<PageTransition><PropertyDetailPage /></PageTransition>} />
+              <Route path="/chat" element={<PageTransition><ChatPage /></PageTransition>} />
 
-          {/* User Routes */}
-          <Route
-            path="/profile"
-            element={
-              <ProtectedUserRoute>
-                <UserProfilePage />
-              </ProtectedUserRoute>
-            }
-          />
-          <Route
-            path="/saved"
-            element={
-              <ProtectedUserRoute>
-                <SavedPropertiesPage />
-              </ProtectedUserRoute>
-            }
-          />
+              {/* User Routes */}
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedUserRoute>
+                    <PageTransition><UserProfilePage /></PageTransition>
+                  </ProtectedUserRoute>
+                }
+              />
+              <Route
+                path="/saved"
+                element={
+                  <ProtectedUserRoute>
+                    <PageTransition><SavedPropertiesPage /></PageTransition>
+                  </ProtectedUserRoute>
+                }
+              />
 
-          {/* Admin Routes */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedAdminRoute>
-                <AdminDashboard />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/properties"
-            element={
-              <ProtectedAdminRoute>
-                <AdminProperties />
-              </ProtectedAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/inquiries"
-            element={
-              <ProtectedAdminRoute>
-                <AdminInquiries />
-              </ProtectedAdminRoute>
-            }
-          />
+              {/* Admin Routes */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedAdminRoute>
+                    <PageTransition><AdminDashboard /></PageTransition>
+                  </ProtectedAdminRoute>
+                }
+              />
+              <Route
+                path="/admin/properties"
+                element={
+                  <ProtectedAdminRoute>
+                    <PageTransition><AdminProperties /></PageTransition>
+                  </ProtectedAdminRoute>
+                }
+              />
+              <Route
+                path="/admin/inquiries"
+                element={
+                  <ProtectedAdminRoute>
+                    <PageTransition><AdminInquiries /></PageTransition>
+                  </ProtectedAdminRoute>
+                }
+              />
 
-          {/* Main Admin Routes (Full Website Control) */}
-          <Route
-            path="/admin/main"
-            element={
-              <ProtectedMainAdminRoute>
-                <MainAdminDashboard />
-              </ProtectedMainAdminRoute>
-            }
-          />
-          <Route
-            path="/admin/management"
-            element={
-              <ProtectedMainAdminRoute>
-                <AdminManagement />
-              </ProtectedMainAdminRoute>
-            }
-          />
+              {/* Main Admin Routes (Full Website Control) */}
+              <Route
+                path="/admin/main"
+                element={
+                  <ProtectedMainAdminRoute>
+                    <PageTransition><MainAdminDashboard /></PageTransition>
+                  </ProtectedMainAdminRoute>
+                }
+              />
+              <Route
+                path="/admin/management"
+                element={
+                  <ProtectedMainAdminRoute>
+                    <PageTransition><AdminManagement /></PageTransition>
+                  </ProtectedMainAdminRoute>
+                }
+              />
 
-          {/* 404 Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
+              {/* 404 Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AnimatePresence>
+        </main>
 
-      {/* Floating Chat Widget on public pages */}
-      {!isAdminRoute && location.pathname !== '/chat' && !location.pathname.startsWith('/properties/') && (
-        <ChatWidget />
-      )}
+        {/* Floating Chatbot Widget on public pages */}
+        {!isAdminRoute && location.pathname !== '/chat' && !location.pathname.startsWith('/properties/') && (
+          <ChatWidget />
+        )}
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
 
 export default App;
-

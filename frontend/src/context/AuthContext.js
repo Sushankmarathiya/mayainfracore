@@ -83,7 +83,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const toggleSavedProperty = async (propertyId) => {
-    if (!user) return false;
+    if (!user || role !== 'user') return false;
     const isSaved = user.savedProperties && user.savedProperties.some(
       (id) => (typeof id === 'string' ? id : id._id) === propertyId
     );
@@ -91,18 +91,26 @@ export const AuthProvider = ({ children }) => {
     try {
       if (isSaved) {
         await api.delete(`/user/saved-properties/${propertyId}`);
-        setUser((prev) => ({
-          ...prev,
-          savedProperties: prev.savedProperties.filter(
-            (id) => (typeof id === 'string' ? id : id._id) !== propertyId
-          )
-        }));
+        setUser((prev) => {
+          const updated = {
+            ...prev,
+            savedProperties: (prev.savedProperties || []).filter(
+              (id) => (typeof id === 'string' ? id : id._id) !== propertyId
+            )
+          };
+          localStorage.setItem('maya_user', JSON.stringify(updated));
+          return updated;
+        });
       } else {
         await api.post(`/user/saved-properties/${propertyId}`);
-        setUser((prev) => ({
-          ...prev,
-          savedProperties: [...(prev.savedProperties || []), propertyId]
-        }));
+        setUser((prev) => {
+          const updated = {
+            ...prev,
+            savedProperties: [...(prev.savedProperties || []), propertyId]
+          };
+          localStorage.setItem('maya_user', JSON.stringify(updated));
+          return updated;
+        });
       }
       return true;
     } catch (err) {

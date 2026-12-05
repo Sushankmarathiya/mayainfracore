@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, RotateCcw, Filter } from 'lucide-react';
-import { PROPERTY_TYPES, MAJOR_CITIES, PRICE_RANGES, BEDROOM_OPTIONS } from '../utils/constants';
+import { PROPERTY_TYPES, LISTING_TYPES, MAJOR_CITIES, PRICE_RANGES, BEDROOM_OPTIONS } from '../utils/constants';
 
 const PropertyFilter = ({ filters, onChange, onReset, availableCities = [] }) => {
   const cities = availableCities.length > 0 ? availableCities : MAJOR_CITIES;
@@ -81,6 +81,24 @@ const PropertyFilter = ({ filters, onChange, onReset, availableCities = [] }) =>
             {PROPERTY_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Listing Type Filter */}
+        <div className="filter-group">
+          <label>Listing Type</label>
+          <select
+            name="listingType"
+            className="filter-select"
+            value={filters.listingType || ''}
+            onChange={handleChange}
+          >
+            <option value="">Buy / Rent / Lease</option>
+            {LISTING_TYPES.map((lt) => (
+              <option key={lt} value={lt}>
+                For {lt}
               </option>
             ))}
           </select>

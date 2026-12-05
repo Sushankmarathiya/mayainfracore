@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, Users, Activity, Building, TrendingUp, AlertCircle,
   Bell, CheckCircle2, Search, Filter, RefreshCw, Send, ChevronRight
@@ -7,6 +8,7 @@ import {
 import api from '../../services/api';
 import { formatINR, formatTimeAgo, formatDate } from '../../utils/formatters';
 import { useAuth } from '../../hooks/useAuth';
+import { StaggerContainer, StaggerItem, AnimatedCounter, SPRING_SNAPPY } from '../../components/MotionPrimitives';
 
 const MainAdminDashboard = () => {
   const { admin, isMainAdmin } = useAuth();
@@ -15,6 +17,7 @@ const MainAdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [logFilter, setLogFilter] = useState('');
   const [searchLog, setSearchLog] = useState('');
+  const [selectedLog, setSelectedLog] = useState(null);
 
   // Broadcast Modal State
   const [broadcastOpen, setBroadcastOpen] = useState(false);
@@ -150,55 +153,90 @@ const MainAdminDashboard = () => {
       ) : (
         <>
           {/* Executive Metrics Overview */}
-          <div className="admin-stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-gold">
-                <TrendingUp size={26} />
-              </div>
-              <div>
-                <div className="stat-number">
-                  {formatINR(dashboardData?.summary?.totalValuation || 0)}
+          <StaggerContainer className="admin-stats-grid" staggerDelay={0.08}>
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-gold">
+                  <TrendingUp size={26} />
                 </div>
-                <div className="stat-label">Total Portfolio Inventory Valuation</div>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-blue">
-                <Users size={26} />
-              </div>
-              <div>
-                <div className="stat-number">{dashboardData?.summary?.totalAdmins || 0}</div>
-                <div className="stat-label">
-                  Active Admins ({dashboardData?.summary?.activeAdmins || 0} Online)
+                <div>
+                  <div className="stat-number">
+                    <AnimatedCounter value={dashboardData?.summary?.totalValuation || 0} formatFn={formatINR} />
+                  </div>
+                  <div className="stat-label">Total Portfolio Inventory Valuation</div>
                 </div>
               </div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-blue">
+                  <Users size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={dashboardData?.summary?.totalAdmins || 0} /></div>
+                  <div className="stat-label">
+                    Admins ({dashboardData?.summary?.activeAdmins || 0} Active / {dashboardData?.summary?.suspendedAdmins || 0} Suspended)
+                  </div>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-purple">
+                  <Users size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={dashboardData?.summary?.totalUsers || 0} /></div>
+                  <div className="stat-label">Registered Customer Accounts</div>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-emerald">
+                  <Building size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={dashboardData?.summary?.totalProperties || 0} /></div>
+                  <div className="stat-label">Verified Listings On Platform</div>
+                </div>
+              </div>
+            </StaggerItem>
+          </StaggerContainer>
+
+          {/* Analytics & Reports Breakdown (Requirement: View reports and system logs) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+            <div className="admin-card-table" style={{ marginBottom: 0, padding: '20px 24px' }}>
+              <div className="table-header-title" style={{ marginBottom: '14px' }}>Portfolio Distribution by Category</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {(dashboardData?.propertyTypeDistribution || []).map((item) => (
+                  <div key={item._id || 'Other'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#f8fafc', borderRadius: '8px' }}>
+                    <span style={{ fontWeight: '600', color: 'var(--primary)' }}>{item._id || 'Other'}</span>
+                    <span className="badge badge-gold">{item.count} Listings</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-purple">
-                <Users size={26} />
-              </div>
-              <div>
-                <div className="stat-number">{dashboardData?.summary?.totalUsers || 0}</div>
-                <div className="stat-label">Registered Customer Accounts</div>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-emerald">
-                <Building size={26} />
-              </div>
-              <div>
-                <div className="stat-number">{dashboardData?.summary?.totalProperties || 0}</div>
-                <div className="stat-label">Verified Listings On Platform</div>
+            <div className="admin-card-table" style={{ marginBottom: 0, padding: '20px 24px' }}>
+              <div className="table-header-title" style={{ marginBottom: '14px' }}>Most Active Administrators</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {(dashboardData?.topActiveAdmins || []).map((item, idx) => (
+                  <div key={item._id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#f8fafc', borderRadius: '8px' }}>
+                    <span style={{ fontWeight: '600', color: 'var(--primary)' }}>{item._id}</span>
+                    <span className="badge badge-info">{item.count} Actions</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
           {/* Activity Log Monitor (Requirement: Main Admin can monitor all admin activities) */}
           <div className="admin-card-table">
-            <div className="table-header-bar">
+            <div className="table-header-bar" style={{ flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div className="table-header-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Activity size={20} style={{ color: 'var(--accent)' }} />
@@ -209,13 +247,26 @@ const MainAdminDashboard = () => {
                 </div>
               </div>
 
-              <button
-                className="btn btn-outline btn-sm"
-                onClick={fetchMainAdminData}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              >
-                <RefreshCw size={14} /> Refresh Logs
-              </button>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <div style={{ position: 'relative' }}>
+                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '10px', color: '#94a3b8' }} />
+                  <input
+                    type="text"
+                    placeholder="Search logs or admin..."
+                    value={searchLog}
+                    onChange={(e) => setSearchLog(e.target.value)}
+                    className="form-input"
+                    style={{ paddingLeft: '32px', height: '36px', width: '210px', fontSize: '0.85rem' }}
+                  />
+                </div>
+                <button
+                  className="btn btn-outline btn-sm"
+                  onClick={fetchMainAdminData}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <RefreshCw size={14} /> Refresh Logs
+                </button>
+              </div>
             </div>
 
             {/* Filter Pills for Activity Logs */}
@@ -277,6 +328,15 @@ const MainAdminDashboard = () => {
                           <div style={{ fontSize: '0.88rem', fontWeight: '500', color: 'var(--text-main)' }}>
                             {log.details}
                           </div>
+                          {log.changes && (log.changes.before || log.changes.after) && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedLog(log)}
+                              style={{ background: 'transparent', color: 'var(--accent)', fontSize: '0.75rem', fontWeight: '600', marginTop: '4px', textDecoration: 'underline' }}
+                            >
+                              Inspect Change Snapshot
+                            </button>
+                          )}
                         </td>
                         <td>
                           <span className="badge badge-info">{log.entityType}</span>
@@ -294,10 +354,70 @@ const MainAdminDashboard = () => {
         </>
       )}
 
+      {/* Change Snapshot Modal */}
+      <AnimatePresence>
+        {selectedLog && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={SPRING_SNAPPY}
+              className="modal-content"
+              style={{ maxWidth: '640px' }}
+            >
+              <div className="modal-header">
+                <h2 style={{ fontSize: '1.25rem', color: 'var(--primary)' }}>
+                  Audit Change Snapshot — {selectedLog.action}
+                </h2>
+                <button className="modal-close-btn" onClick={() => setSelectedLog(null)}>
+                  ✕
+                </button>
+              </div>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                {selectedLog.details}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                <div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--danger)', marginBottom: '6px' }}>BEFORE</div>
+                  <pre style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)' }}>
+                    {selectedLog.changes?.before ? JSON.stringify(selectedLog.changes.before, null, 2) : 'None (New Record)'}
+                  </pre>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--success)', marginBottom: '6px' }}>AFTER</div>
+                  <pre style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)' }}>
+                    {selectedLog.changes?.after ? JSON.stringify(selectedLog.changes.after, null, 2) : 'Deleted'}
+                  </pre>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Broadcast Notification Modal */}
-      {broadcastOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '520px' }}>
+      <AnimatePresence>
+        {broadcastOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              transition={SPRING_SNAPPY}
+              className="modal-content"
+              style={{ maxWidth: '520px' }}
+            >
             <div className="modal-header">
               <h2 style={{ fontSize: '1.3rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Bell size={20} style={{ color: 'var(--accent)' }} />
@@ -372,9 +492,10 @@ const MainAdminDashboard = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

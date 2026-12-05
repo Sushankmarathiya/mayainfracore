@@ -4,6 +4,7 @@ import { Building2, MessageSquare, Plus, Clock, Users, Shield, ArrowUpRight, Che
 import api from '../../services/api';
 import { formatINR, formatTimeAgo } from '../../utils/formatters';
 import { useAuth } from '../../hooks/useAuth';
+import { StaggerContainer, StaggerItem, AnimatedCounter } from '../../components/MotionPrimitives';
 
 const AdminDashboard = () => {
   const { admin, isMainAdmin } = useAuth();
@@ -80,47 +81,55 @@ const AdminDashboard = () => {
       ) : (
         <>
           {/* Metrics Grid */}
-          <div className="admin-stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-gold">
-                <Building2 size={26} />
+          <StaggerContainer className="admin-stats-grid" staggerDelay={0.08}>
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-gold">
+                  <Building2 size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={stats?.totalProperties || 0} /></div>
+                  <div className="stat-label">Total Properties Listed</div>
+                </div>
               </div>
-              <div>
-                <div className="stat-number">{stats?.totalProperties || 0}</div>
-                <div className="stat-label">Total Properties Listed</div>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-emerald">
-                <CheckCircle2 size={26} />
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-emerald">
+                  <CheckCircle2 size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={stats?.availableProperties || 0} /></div>
+                  <div className="stat-label">Available for Sale / Lease</div>
+                </div>
               </div>
-              <div>
-                <div className="stat-number">{stats?.availableProperties || 0}</div>
-                <div className="stat-label">Available for Sale / Lease</div>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-blue">
-                <MessageSquare size={26} />
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-blue">
+                  <MessageSquare size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={stats?.totalInquiries || 0} /></div>
+                  <div className="stat-label">Total Client Inquiries</div>
+                </div>
               </div>
-              <div>
-                <div className="stat-number">{stats?.totalInquiries || 0}</div>
-                <div className="stat-label">Total Client Inquiries</div>
-              </div>
-            </div>
+            </StaggerItem>
 
-            <div className="stat-card">
-              <div className="stat-icon-wrap stat-icon-purple">
-                <Users size={26} />
+            <StaggerItem>
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-purple">
+                  <Users size={26} />
+                </div>
+                <div>
+                  <div className="stat-number"><AnimatedCounter value={stats?.newInquiries || 0} /></div>
+                  <div className="stat-label">New Unassigned Leads</div>
+                </div>
               </div>
-              <div>
-                <div className="stat-number">{stats?.newInquiries || 0}</div>
-                <div className="stat-label">New Unassigned Leads</div>
-              </div>
-            </div>
-          </div>
+            </StaggerItem>
+          </StaggerContainer>
 
           {/* Two Column Section: Recent Inquiries & Recent Properties */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '24px' }}>

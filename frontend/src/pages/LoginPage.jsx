@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Lock, Mail, Shield, CheckCircle, ArrowRight, User, KeyRound, Sparkles } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import * as authService from '../services/auth';
+import { LUXURY_EASE, SPRING_SNAPPY } from '../components/MotionPrimitives';
 
 const LoginPage = () => {
   const [activeTab, setActiveTab] = useState('user'); // 'user' | 'admin'
@@ -134,44 +136,104 @@ const LoginPage = () => {
 
   return (
     <div className="auth-page-wrapper">
-      <div className="auth-card">
-        {/* Tabs */}
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: LUXURY_EASE }}
+        className="auth-card"
+      >
+        {/* Tabs with Sliding Active Pill */}
         <div className="auth-tabs">
           <button
             type="button"
             className={`auth-tab ${activeTab === 'user' ? 'active' : ''}`}
+            style={{ position: 'relative', background: 'transparent' }}
             onClick={() => { setActiveTab('user'); setError(''); setSuccessMsg(''); }}
           >
-            <User size={16} style={{ display: 'inline', marginRight: '6px' }} />
-            Customer (Mobile OTP)
+            {activeTab === 'user' && (
+              <motion.span
+                layoutId="auth-tab-pill"
+                transition={SPRING_SNAPPY}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: '#ffffff',
+                  borderRadius: 'var(--radius-sm)',
+                  boxShadow: 'var(--shadow-sm)',
+                  zIndex: 0
+                }}
+              />
+            )}
+            <span style={{ position: 'relative', zIndex: 1 }}>
+              <User size={16} style={{ display: 'inline', marginRight: '6px' }} />
+              Customer (Mobile OTP)
+            </span>
           </button>
           <button
             type="button"
             className={`auth-tab ${activeTab === 'admin' ? 'active' : ''}`}
+            style={{ position: 'relative', background: 'transparent' }}
             onClick={() => { setActiveTab('admin'); setError(''); setSuccessMsg(''); }}
           >
-            <Shield size={16} style={{ display: 'inline', marginRight: '6px' }} />
-            Admin Portal
+            {activeTab === 'admin' && (
+              <motion.span
+                layoutId="auth-tab-pill"
+                transition={SPRING_SNAPPY}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: '#ffffff',
+                  borderRadius: 'var(--radius-sm)',
+                  boxShadow: 'var(--shadow-sm)',
+                  zIndex: 0
+                }}
+              />
+            )}
+            <span style={{ position: 'relative', zIndex: 1 }}>
+              <Shield size={16} style={{ display: 'inline', marginRight: '6px' }} />
+              Admin Portal
+            </span>
           </button>
         </div>
 
         {/* Alerts */}
-        {error && (
-          <div className="auth-alert-box auth-alert-error">
-            <span>{error}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="auth-alert-box auth-alert-error"
+            >
+              <span>{error}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        {successMsg && (
-          <div className="auth-alert-box auth-alert-info">
-            <CheckCircle size={16} />
-            <span>{successMsg}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {successMsg && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="auth-alert-box auth-alert-info"
+            >
+              <CheckCircle size={16} />
+              <span>{successMsg}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Tab 1: User Mobile OTP Login */}
-        {activeTab === 'user' && (
-          <div>
+        <AnimatePresence mode="wait">
+          {activeTab === 'user' ? (
+            <motion.div
+              key="user-tab"
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.22, ease: LUXURY_EASE }}
+            >
             <div className="auth-header">
               <h2>Welcome to Maya Infracore</h2>
               <p>Sign in or register securely using your mobile number.</p>
@@ -271,12 +333,15 @@ const LoginPage = () => {
                 </div>
               </form>
             )}
-          </div>
-        )}
-
-        {/* Tab 2: Admin Login */}
-        {activeTab === 'admin' && (
-          <div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="admin-tab"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.22, ease: LUXURY_EASE }}
+            >
             <div className="auth-header">
               <h2>Administrator Login</h2>
               <p>Secure executive portal for Maya Infracore administrators.</p>
@@ -322,8 +387,9 @@ const LoginPage = () => {
                 {loading ? 'Signing in...' : 'Sign In as Administrator'} <ArrowRight size={16} />
               </button>
             </form>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Quick Demo Credentials Panel for Pairing / Testing */}
         <div className="demo-credentials-card">
@@ -332,18 +398,18 @@ const LoginPage = () => {
             <h4>One-Click Demo Credentials:</h4>
           </div>
           <div>
-            <button type="button" className="demo-pill-btn" onClick={fillMainAdminDemo}>
+            <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} type="button" className="demo-pill-btn" onClick={fillMainAdminDemo}>
               👑 Main Admin (Full Control)
-            </button>
-            <button type="button" className="demo-pill-btn" onClick={fillAgentDemo}>
+            </motion.button>
+            <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} type="button" className="demo-pill-btn" onClick={fillAgentDemo}>
               👔 Admin (Property Manager)
-            </button>
-            <button type="button" className="demo-pill-btn" onClick={fillUserDemo}>
+            </motion.button>
+            <motion.button whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} type="button" className="demo-pill-btn" onClick={fillUserDemo}>
               👤 Customer (+919876543210)
-            </button>
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

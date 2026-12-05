@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Search, Building, ShieldCheck, Award, Users, ArrowRight, Sparkles, MapPin } from 'lucide-react';
 import PropertyCard from '../components/PropertyCard';
+import {
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+  AnimatedCounter,
+  LUXURY_EASE,
+  SPRING_SNAPPY
+} from '../components/MotionPrimitives';
 import api from '../services/api';
 import { MAJOR_CITIES, PROPERTY_TYPES } from '../utils/constants';
 
@@ -38,56 +47,119 @@ const HomePage = () => {
 
   return (
     <div>
-      {/* Hero Section */}
+      {/* Hero Section with Ken Burns & Floating Orbs */}
       <section
         style={{
           position: 'relative',
-          minHeight: '620px',
-          background: 'linear-gradient(rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.88)), url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80")',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          minHeight: '640px',
           display: 'flex',
           alignItems: 'center',
           color: '#ffffff',
-          padding: '80px 24px'
+          padding: '80px 24px',
+          overflow: 'hidden',
+          backgroundColor: '#0f172a'
         }}
       >
-        <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center', width: '100%' }}>
-          <div
+        {/* Ken Burns Animated Image Backdrop */}
+        <div
+          className="hero-bg-kenburns"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            zIndex: 0
+          }}
+        />
+        {/* Luxury Gradient Overlay */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(15, 23, 42, 0.92) 100%)',
+            zIndex: 1
+          }}
+        />
+        {/* Ambient Floating Orbs */}
+        <div
+          className="hero-glow-orb"
+          style={{
+            width: '320px',
+            height: '320px',
+            top: '-60px',
+            right: '10%',
+            background: 'rgba(217, 119, 6, 0.28)',
+            zIndex: 1
+          }}
+        />
+        <div
+          className="hero-glow-orb"
+          style={{
+            width: '260px',
+            height: '260px',
+            bottom: '10%',
+            left: '6%',
+            background: 'rgba(59, 130, 246, 0.16)',
+            animationDelay: '3s',
+            zIndex: 1
+          }}
+        />
+
+        <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center', width: '100%', position: 'relative', zIndex: 2 }}>
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: LUXURY_EASE }}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '6px 16px',
+              padding: '7px 18px',
               borderRadius: '9999px',
               background: 'rgba(217, 119, 6, 0.25)',
-              border: '1px solid rgba(217, 119, 6, 0.5)',
+              border: '1px solid rgba(251, 191, 36, 0.5)',
               color: '#fef3c7',
               fontSize: '0.85rem',
               fontWeight: '600',
-              marginBottom: '20px'
+              marginBottom: '22px',
+              backdropFilter: 'blur(8px)'
             }}
           >
             <Sparkles size={16} /> India's Premier Architectural & Real Estate Landmark
-          </div>
+          </motion.div>
 
-          <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: '1.15', marginBottom: '20px', fontWeight: '800' }}>
+          <motion.h1
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: LUXURY_EASE }}
+            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.1rem)', lineHeight: '1.14', marginBottom: '20px', fontWeight: '800' }}
+          >
             Curating India’s Finest <br />
             <span style={{ color: 'var(--accent-light)' }}>Luxury Living Spaces</span>
-          </h1>
+          </motion.h1>
 
-          <p style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '720px', margin: '0 auto 36px', lineHeight: '1.6' }}>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.24, ease: LUXURY_EASE }}
+            style={{ fontSize: '1.15rem', color: '#cbd5e1', maxWidth: '720px', margin: '0 auto 36px', lineHeight: '1.6' }}
+          >
             Discover bespoke duplex penthouses, private landscaped villas, and prime corporate suites designed for visionary lifestyles.
-          </p>
+          </motion.p>
 
-          {/* Quick Search Bar */}
-          <form
+          {/* Animated Search Bar */}
+          <motion.form
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.34, ease: LUXURY_EASE }}
             onSubmit={handleSearchSubmit}
             style={{
-              background: '#ffffff',
+              background: 'rgba(255, 255, 255, 0.97)',
+              backdropFilter: 'blur(12px)',
               borderRadius: 'var(--radius-lg)',
               padding: '12px',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
+              boxShadow: '0 25px 50px rgba(0,0,0,0.35)',
               display: 'flex',
               flexWrap: 'wrap',
               gap: '12px',
@@ -123,130 +195,160 @@ const HomePage = () => {
               </select>
             </div>
 
-            <button type="submit" className="btn btn-accent" style={{ padding: '12px 28px', flex: '1 1 140px' }}>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              type="submit"
+              className="btn btn-accent"
+              style={{ padding: '12px 28px', flex: '1 1 140px' }}
+            >
               <Search size={18} /> Search
-            </button>
-          </form>
+            </motion.button>
+          </motion.form>
 
           {/* City Quick Pills */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '24px', flexWrap: 'wrap' }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.48 }}
+            style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '24px', flexWrap: 'wrap', alignItems: 'center' }}
+          >
             <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Popular:</span>
             {['Mumbai', 'Bengaluru', 'Delhi NCR', 'Pune', 'Hyderabad'].map((city) => (
-              <Link
-                key={city}
-                to={`/properties?city=${city}`}
-                style={{
-                  fontSize: '0.82rem',
-                  color: '#ffffff',
-                  background: 'rgba(255, 255, 255, 0.15)',
-                  padding: '4px 12px',
-                  borderRadius: '9999px',
-                  transition: 'background 0.2s'
-                }}
-              >
-                {city}
-              </Link>
+              <motion.div key={city} whileHover={{ y: -2, scale: 1.05 }} whileTap={{ scale: 0.96 }}>
+                <Link
+                  to={`/properties?city=${city}`}
+                  style={{
+                    fontSize: '0.82rem',
+                    color: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.14)',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    padding: '5px 14px',
+                    borderRadius: '9999px',
+                    display: 'inline-block',
+                    backdropFilter: 'blur(6px)'
+                  }}
+                >
+                  {city}
+                </Link>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Trust & Metric Highlights */}
-      <section style={{ maxWidth: '1280px', margin: '-40px auto 70px', padding: '0 24px', position: 'relative', zIndex: 10 }}>
-        <div
-          style={{
-            background: '#ffffff',
-            borderRadius: 'var(--radius-lg)',
-            padding: '30px',
-            boxShadow: 'var(--shadow-xl)',
-            border: '1px solid var(--border-color)',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '24px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Building size={24} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>₹2,500+ Cr</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Portfolio Delivered</div>
-            </div>
-          </div>
+      {/* Trust & Metric Highlights with Live Counting */}
+      <section style={{ maxWidth: '1280px', margin: '-44px auto 70px', padding: '0 24px', position: 'relative', zIndex: 10 }}>
+        <ScrollReveal direction="up" delay={0.1}>
+          <div
+            style={{
+              background: '#ffffff',
+              borderRadius: 'var(--radius-lg)',
+              padding: '30px',
+              boxShadow: 'var(--shadow-xl)',
+              border: '1px solid var(--border-color)',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '24px'
+            }}
+          >
+            <motion.div whileHover={{ y: -3 }} transition={SPRING_SNAPPY} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Building size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>
+                  <AnimatedCounter value={2500} prefix="₹" suffix="+ Cr" />
+                </div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Portfolio Delivered</div>
+              </div>
+            </motion.div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheck size={24} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>100% RERA</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Verified Clean Titles</div>
-            </div>
-          </div>
+            <motion.div whileHover={{ y: -3 }} transition={SPRING_SNAPPY} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#d1fae5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ShieldCheck size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>
+                  <AnimatedCounter value={100} suffix="% RERA" />
+                </div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Verified Clean Titles</div>
+              </div>
+            </motion.div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#dbeafe', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Users size={24} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>15,000+</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Elite Homeowners</div>
-            </div>
-          </div>
+            <motion.div whileHover={{ y: -3 }} transition={SPRING_SNAPPY} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#dbeafe', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Users size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>
+                  <AnimatedCounter value={15000} suffix="+" />
+                </div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Elite Homeowners</div>
+              </div>
+            </motion.div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#ede9fe', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Award size={24} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>28+ Years</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Industry Legacy</div>
-            </div>
+            <motion.div whileHover={{ y: -3 }} transition={SPRING_SNAPPY} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ width: '50px', height: '50px', borderRadius: '12px', background: '#ede9fe', color: '#7c3aed', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Award size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--primary)' }}>
+                  <AnimatedCounter value={28} suffix="+ Years" />
+                </div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Industry Legacy</div>
+              </div>
+            </motion.div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Featured Properties Section */}
       <section style={{ maxWidth: '1280px', margin: '0 auto 80px', padding: '0 24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px' }}>
-          <div>
-            <span className="badge badge-gold" style={{ marginBottom: '8px' }}>Exclusive Collection</span>
-            <h2 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Featured Masterpieces</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '4px' }}>
-              Handpicked residences known for iconic architecture, prime locations, and capital appreciation.
-            </p>
+        <ScrollReveal direction="up">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px', flexWrap: 'wrap', gap: '16px' }}>
+            <div>
+              <span className="badge badge-gold" style={{ marginBottom: '8px' }}>Exclusive Collection</span>
+              <h2 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Featured Masterpieces</h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '4px' }}>
+                Handpicked residences known for iconic architecture, prime locations, and capital appreciation.
+              </p>
+            </div>
+            <Link to="/properties" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              View All Properties <ArrowRight size={16} />
+            </Link>
           </div>
-          <Link to="/properties" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            View All Properties <ArrowRight size={16} />
-          </Link>
-        </div>
+        </ScrollReveal>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
             Loading luxury residences...
           </div>
         ) : (
-          <div className="properties-grid">
+          <StaggerContainer className="properties-grid" staggerDelay={0.1}>
             {featuredProperties.map((property) => (
-              <PropertyCard key={property._id} property={property} />
+              <StaggerItem key={property._id}>
+                <PropertyCard property={property} />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         )}
       </section>
 
       {/* Real Estate Categories */}
       <section style={{ background: '#ffffff', padding: '80px 24px', borderTop: '1px solid var(--border-color)', borderBottom: '1px solid var(--border-color)' }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-            <span className="badge badge-gold" style={{ marginBottom: '8px' }}>Diverse Portfolio</span>
-            <h2 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Explore by Property Category</h2>
-            <p style={{ color: 'var(--text-muted)', maxWidth: '600px', margin: '8px auto 0' }}>
-              From bespoke sky villas to grade-A commercial real estate developments.
-            </p>
-          </div>
+          <ScrollReveal direction="up">
+            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
+              <span className="badge badge-gold" style={{ marginBottom: '8px' }}>Diverse Portfolio</span>
+              <h2 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Explore by Property Category</h2>
+              <p style={{ color: 'var(--text-muted)', maxWidth: '600px', margin: '8px auto 0' }}>
+                From bespoke sky villas to grade-A commercial real estate developments.
+              </p>
+            </div>
+          </ScrollReveal>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
+          <StaggerContainer style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }} staggerDelay={0.09}>
             {[
               {
                 title: 'Luxury Apartments',
@@ -273,58 +375,62 @@ const HomePage = () => {
                 img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80'
               }
             ].map((cat) => (
-              <Link
-                key={cat.type}
-                to={`/properties?propertyType=${cat.type}`}
-                style={{
-                  borderRadius: 'var(--radius-lg)',
-                  overflow: 'hidden',
-                  position: 'relative',
-                  height: '320px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'flex-end',
-                  padding: '24px',
-                  color: '#ffffff',
-                  boxShadow: 'var(--shadow-md)'
-                }}
-              >
-                <img
-                  src={cat.img}
-                  alt={cat.title}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    zIndex: 1,
-                    transition: 'transform 0.4s'
-                  }}
-                  className="cat-bg"
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'linear-gradient(to top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.2))',
-                    zIndex: 2
-                  }}
-                />
-                <div style={{ position: 'relative', zIndex: 3 }}>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '6px' }}>{cat.title}</h3>
-                  <p style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '12px' }}>{cat.desc}</p>
-                  <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--accent-light)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                    Browse Listings <ArrowRight size={14} />
-                  </span>
-                </div>
-              </Link>
+              <StaggerItem key={cat.type}>
+                <motion.div whileHover={{ y: -6 }} transition={SPRING_SNAPPY}>
+                  <Link
+                    to={`/properties?propertyType=${cat.type}`}
+                    className="cat-card"
+                    style={{
+                      borderRadius: 'var(--radius-lg)',
+                      overflow: 'hidden',
+                      position: 'relative',
+                      height: '320px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'flex-end',
+                      padding: '24px',
+                      color: '#ffffff',
+                      boxShadow: 'var(--shadow-md)'
+                    }}
+                  >
+                    <img
+                      src={cat.img}
+                      alt={cat.title}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        zIndex: 1,
+                        transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
+                      }}
+                      className="cat-bg"
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        background: 'linear-gradient(to top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.2))',
+                        zIndex: 2
+                      }}
+                    />
+                    <div style={{ position: 'relative', zIndex: 3 }}>
+                      <h3 style={{ fontSize: '1.4rem', marginBottom: '6px' }}>{cat.title}</h3>
+                      <p style={{ fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '12px' }}>{cat.desc}</p>
+                      <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--accent-light)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        Browse Listings <ArrowRight size={14} className="cat-arrow" />
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
     </div>
@@ -332,4 +438,3 @@ const HomePage = () => {
 };
 
 export default HomePage;
-

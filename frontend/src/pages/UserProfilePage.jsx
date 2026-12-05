@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useAuth } from '../hooks/useAuth';
-import { User, Phone, Mail, MapPin, Building, DollarSign, Bell, CheckCircle2 } from 'lucide-react';
+import { User, Phone, Mail, CheckCircle2 } from 'lucide-react';
 import { MAJOR_CITIES, PROPERTY_TYPES } from '../utils/constants';
 
 const UserProfilePage = () => {
@@ -137,7 +138,9 @@ const UserProfilePage = () => {
               {MAJOR_CITIES.map((city) => {
                 const isSelected = preferredCities.includes(city);
                 return (
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.94 }}
                     type="button"
                     key={city}
                     onClick={() => toggleCity(city)}
@@ -154,7 +157,7 @@ const UserProfilePage = () => {
                     }}
                   >
                     {city}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -166,7 +169,9 @@ const UserProfilePage = () => {
               {PROPERTY_TYPES.map((type) => {
                 const isSelected = propertyTypes.includes(type);
                 return (
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.94 }}
                     type="button"
                     key={type}
                     onClick={() => toggleType(type)}
@@ -183,7 +188,7 @@ const UserProfilePage = () => {
                     }}
                   >
                     {type}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>

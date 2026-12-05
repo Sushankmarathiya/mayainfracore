@@ -1,32 +1,29 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import api from '../services/api';
-import { getSocket } from '../services/socket';
 import { useAuth } from './useAuth';
 
-export const useChat = (customConversationId = null) => {
+export const useChat = () => {
   const { user, admin } = useAuth();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState(null);
 
-  // Derive conversation ID: if custom provided use it, otherwise user id, or persistent session ID
-  const conversationIdRef = useRef('');
-  if (customConversationId) {
-    conversationIdRef.current = customConversationId;
-  } else if (user && (user.id || user._id)) {
-    conversationIdRef.current = (user.id || user._id).toString();
-  } else {
-    let guestId = localStorage.getItem('maya_chat_guest_id');
-    if (!guestId) {
-      guestId = 'guest_' + Math.random().toString(36).substring(2, 10);
-      localStorage.setItem('maya_chat_guest_id', guestId);
+  const conversationId = useMemo(() => {
+    if (user && (user.id || user._id)) {
+      return `bot_${(user.id || user._id).toString()}`;
     }
-    conversationIdRef.current = guestId;
-  }
+    if (admin && (admin.id || admin._id)) {
+      return `bot_admin_${(admin.id || admin._id).toString()}`;
+    }
+    let guestId = localStorage.getItem('maya_bot_guest_id');
+    if (!guestId) {
+      guestId = 'bot_guest_' + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem('maya_bot_guest_id', guestId);
+    }
+    return guestId;
+  }, [user, admin]);
 
-  const conversationId = conversationIdRef.current;
-
-  // Fetch initial messages
   const fetchMessages = useCallback(async () => {
     if (!conversationId) return;
     try {
@@ -44,52 +41,60 @@ export const useChat = (customConversationId = null) => {
 
   useEffect(() => {
     fetchMessages();
-
-    const socket = getSocket();
-    socket.emit('join_conversation', conversationId);
-
-    const handleNewMessage = (msg) => {
-      if (msg.conversationId === conversationId) {
-        setMessages((prev) => {
-          // Avoid duplicate messages
-          if (prev.some((m) => m._id === msg._id)) return prev;
-          return [...prev, msg];
-        });
-      }
-    };
-
-    socket.on('new_message', handleNewMessage);
-
-    return () => {
-      socket.off('new_message', handleNewMessage);
-    };
-  }, [conversationId, fetchMessages]);
+  }, [fetchMessages]);
 
   const sendMessage = async (text, propertyId = null) => {
     if (!text || !text.trim()) return null;
 
-    const senderName = admin ? admin.name : user ? user.name : 'Guest Visitor';
-    const senderType = admin ? 'admin' : 'user';
+    const cleanText = text.trim();
+    const senderName = admin ? admin.name : user ? user.name || user.phone : 'Guest Visitor';
+    const tempId = `temp_${Date.now()}`;
+
+    // Optimistically display user's message immediately
+    const optimisticMsg = {
+      _id: tempId,
+      conversationId,
+      senderType: 'user',
+      senderName,
+      message: cleanText,
+      createdAt: new Date().toISOString()
+    };
+
+    setMessages((prev) => [...prev, optimisticMsg]);
+    setIsTyping(true);
+    setError(null);
 
     try {
-      const res = await api.post('/chat/messages', {
+      const res = await api.post('/chat/bot', {
         conversationId,
-        message: text.trim(),
-        senderName,
-        senderType,
+        message: cleanText,
         propertyId
       });
 
       if (res.data.success) {
-        setMessages((prev) => {
-          if (prev.some((m) => m._id === res.data.data._id)) return prev;
-          return [...prev, res.data.data];
-        });
+        const { userMessage, botMessage } = res.data.data;
+        setMessages((prev) => [
+          ...prev.filter((m) => m._id !== tempId),
+          userMessage,
+          botMessage
+        ]);
+        return botMessage;
       }
-      return res.data.data;
-    } catch (err) {
-      setError(err?.response?.data?.message || err.message);
       return null;
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Chatbot error');
+      return null;
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const clearChat = async () => {
+    try {
+      await api.delete(`/chat/messages/${conversationId}`);
+      setMessages([]);
+    } catch (err) {
+      console.error('Failed to clear chat:', err);
     }
   };
 
@@ -97,11 +102,12 @@ export const useChat = (customConversationId = null) => {
     conversationId,
     messages,
     loading,
+    isTyping,
     error,
     sendMessage,
+    clearChat,
     refetch: fetchMessages
   };
 };
 
 export default useChat;
-

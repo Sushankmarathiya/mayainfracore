@@ -4,6 +4,22 @@ const Notification = require('../models/Notification');
 const { authenticate, optionalAuth, requireAdmin } = require('../middleware/auth');
 const notificationService = require('../services/notificationService');
 
+const getActorId = (req) => {
+  if (req.admin) return req.admin._id;
+  if (req.user) return req.user._id;
+  return null;
+};
+
+const computeIsRead = (notif, actorId) => {
+  if (notif.recipientId) {
+    return Boolean(notif.isRead);
+  }
+  if (actorId && Array.isArray(notif.readBy)) {
+    return notif.readBy.some((id) => id.toString() === actorId.toString());
+  }
+  return Boolean(notif.isRead);
+};
+
 /**
  * @route   GET /api/notifications
  * @desc    Get notifications for user or admin
@@ -12,28 +28,32 @@ const notificationService = require('../services/notificationService');
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const query = {};
+    const actorId = getActorId(req);
 
     if (req.admin) {
-      // Admins see notifications targeted to Admins or All
       query.$or = [
         { recipientType: 'Admin' },
         { recipientType: 'All' }
       ];
     } else if (req.user) {
-      // Logged in users see notifications for their ID, general User, or All
       query.$or = [
         { recipientType: 'User', recipientId: req.user._id },
         { recipientType: 'All' },
         { recipientType: 'User', recipientId: null }
       ];
     } else {
-      // Guests see general announcements
       query.recipientType = 'All';
     }
 
-    const notifications = await Notification.find(query)
+    const rawNotifications = await Notification.find(query)
       .sort({ createdAt: -1 })
-      .limit(30);
+      .limit(30)
+      .lean();
+
+    const notifications = rawNotifications.map((n) => ({
+      ...n,
+      isRead: computeIsRead(n, actorId)
+    }));
 
     const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -48,12 +68,59 @@ router.get('/', optionalAuth, async (req, res, next) => {
 });
 
 /**
+ * @route   PUT /api/notifications/read-all
+ * @desc    Mark all matching notifications as read
+ * @access  Private
+ */
+router.put('/read-all', authenticate, async (req, res, next) => {
+  try {
+    const actorId = getActorId(req);
+    const sharedQuery = {};
+    const personalQuery = {};
+
+    if (req.admin) {
+      sharedQuery.$or = [
+        { recipientType: 'Admin', recipientId: null },
+        { recipientType: 'All' }
+      ];
+    } else if (req.user) {
+      personalQuery.recipientType = 'User';
+      personalQuery.recipientId = req.user._id;
+      sharedQuery.$or = [
+        { recipientType: 'User', recipientId: null },
+        { recipientType: 'All' }
+      ];
+    }
+
+    if (Object.keys(personalQuery).length > 0) {
+      await Notification.updateMany(personalQuery, {
+        $set: { isRead: true, readAt: new Date() }
+      });
+    }
+
+    if (actorId && Object.keys(sharedQuery).length > 0) {
+      await Notification.updateMany(sharedQuery, {
+        $addToSet: { readBy: actorId }
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'All notifications marked as read'
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
  * @route   PUT /api/notifications/:id/read
  * @desc    Mark a single notification as read
  * @access  Private
  */
 router.put('/:id/read', authenticate, async (req, res, next) => {
   try {
+    const actorId = getActorId(req);
     const notification = await Notification.findById(req.params.id);
     if (!notification) {
       return res.status(404).json({
@@ -62,43 +129,24 @@ router.put('/:id/read', authenticate, async (req, res, next) => {
       });
     }
 
-    notification.isRead = true;
-    notification.readAt = new Date();
+    if (notification.recipientId) {
+      notification.isRead = true;
+      notification.readAt = new Date();
+    } else if (actorId) {
+      const alreadyRead = notification.readBy.some((id) => id.toString() === actorId.toString());
+      if (!alreadyRead) {
+        notification.readBy.push(actorId);
+      }
+    }
+
     await notification.save();
 
     return res.status(200).json({
       success: true,
-      data: notification
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
- * @route   PUT /api/notifications/read-all
- * @desc    Mark all matching notifications as read
- * @access  Private
- */
-router.put('/read-all', authenticate, async (req, res, next) => {
-  try {
-    const query = {};
-    if (req.admin) {
-      query.$or = [{ recipientType: 'Admin' }, { recipientType: 'All' }];
-    } else if (req.user) {
-      query.$or = [
-        { recipientType: 'User', recipientId: req.user._id },
-        { recipientType: 'All' }
-      ];
-    }
-
-    await Notification.updateMany(query, {
-      $set: { isRead: true, readAt: new Date() }
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: 'All notifications marked as read'
+      data: {
+        ...notification.toObject(),
+        isRead: true
+      }
     });
   } catch (error) {
     next(error);
@@ -140,4 +188,3 @@ router.post('/broadcast', authenticate, requireAdmin, async (req, res, next) => 
 });
 
 module.exports = router;
-

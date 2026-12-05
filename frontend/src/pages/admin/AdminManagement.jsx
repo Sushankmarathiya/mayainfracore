@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Users, UserPlus, Shield, CheckCircle, Ban, Trash2, Mail, Phone, Lock, Edit, Check } from 'lucide-react';
 import api from '../../services/api';
 import { formatDate, formatTimeAgo } from '../../utils/formatters';
 import { useAuth } from '../../hooks/useAuth';
+import { SPRING_SNAPPY } from '../../components/MotionPrimitives';
 
 const AdminManagement = () => {
   const { admin } = useAuth();
@@ -322,9 +324,22 @@ const AdminManagement = () => {
       )}
 
       {/* Create Admin Modal */}
-      {modalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '520px' }}>
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 18 }}
+              transition={SPRING_SNAPPY}
+              className="modal-content"
+              style={{ maxWidth: '520px' }}
+            >
             <div className="modal-header">
               <h2 style={{ fontSize: '1.3rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <UserPlus size={20} style={{ color: 'var(--accent)' }} />
@@ -441,9 +456,10 @@ const AdminManagement = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

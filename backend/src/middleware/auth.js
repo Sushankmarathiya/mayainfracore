@@ -62,6 +62,19 @@ const authenticate = async (req, res, next) => {
 };
 
 /**
+ * Middleware to require Customer/User access only
+ */
+const requireUser = (req, res, next) => {
+  if (!req.user || req.userRole !== 'user') {
+    return res.status(403).json({
+      success: false,
+      message: 'Access denied. Customer user account required.'
+    });
+  }
+  next();
+};
+
+/**
  * Middleware to require Admin access (Admin or Main Admin)
  */
 const requireAdmin = (req, res, next) => {
@@ -120,6 +133,7 @@ const optionalAuth = async (req, res, next) => {
 
 module.exports = {
   authenticate,
+  requireUser,
   requireAdmin,
   requireMainAdmin,
   optionalAuth

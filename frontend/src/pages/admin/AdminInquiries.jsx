@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, Phone, Mail, Building2, Calendar, CheckCircle2, Clock, Plus, X } from 'lucide-react';
 import api from '../../services/api';
 import { formatTimeAgo, formatDate } from '../../utils/formatters';
+import { useAuth } from '../../hooks/useAuth';
+import { LUXURY_EASE } from '../../components/MotionPrimitives';
 
 const AdminInquiries = () => {
+  const { isMainAdmin } = useAuth();
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -88,12 +92,16 @@ const AdminInquiries = () => {
         <Link to="/admin/inquiries" className="admin-tab-link active">
           Client Inquiries
         </Link>
-        <Link to="/admin/main" className="admin-tab-link">
-          👑 Audit Logs & Analytics
-        </Link>
-        <Link to="/admin/management" className="admin-tab-link">
-          👥 Admin Team Management
-        </Link>
+        {isMainAdmin && (
+          <Link to="/admin/main" className="admin-tab-link">
+            👑 Audit Logs & Analytics
+          </Link>
+        )}
+        {isMainAdmin && (
+          <Link to="/admin/management" className="admin-tab-link">
+            👥 Admin Team Management
+          </Link>
+        )}
       </div>
 
       {/* Filter Tabs */}
@@ -207,8 +215,16 @@ const AdminInquiries = () => {
         </div>
 
         {/* Selected Inquiry Detail / Note Drawer */}
-        {selectedInquiry && (
-          <div style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}>
+        <AnimatePresence>
+          {selectedInquiry && (
+            <motion.div
+              key={selectedInquiry._id}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.28, ease: LUXURY_EASE }}
+              style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}
+            >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ fontSize: '1.2rem', color: 'var(--primary)' }}>Inquiry Details</h3>
               <button
@@ -287,8 +303,9 @@ const AdminInquiries = () => {
                 {updating ? 'Saving Note...' : 'Save Note to Audit Trail'}
               </button>
             </form>
-          </div>
-        )}
+          </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

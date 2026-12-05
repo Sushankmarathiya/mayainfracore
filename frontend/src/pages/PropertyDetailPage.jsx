@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin, Bed, Bath, Maximize2, Compass, Car, Calendar,
   CheckCircle2, Heart, Send, Phone, User, Mail, MessageSquare, ArrowLeft, Shield
@@ -8,14 +9,17 @@ import api from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { useAuth } from '../hooks/useAuth';
 import ChatWidget from '../components/ChatWidget';
+import PropertyCard from '../components/PropertyCard';
+import { ScrollReveal, StaggerContainer, StaggerItem, LUXURY_EASE } from '../components/MotionPrimitives';
 
 const PropertyDetailPage = () => {
   const { id } = useParams();
   const [property, setProperty] = useState(null);
   const [similar, setSimilar] = useState([]);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const { user, isAuthenticated, isSavedProperty, toggleSavedProperty } = useAuth();
+  const { user, isAuthenticated, isAdmin, isSavedProperty, toggleSavedProperty } = useAuth();
 
   // Inquiry form state
   const [inquiryName, setInquiryName] = useState(user?.name || '');
@@ -35,9 +39,18 @@ const PropertyDetailPage = () => {
   const [calculatedEMI, setCalculatedEMI] = useState(0);
 
   useEffect(() => {
+    if (user) {
+      setInquiryName((prev) => prev || user.name || '');
+      setInquiryPhone((prev) => prev || user.phone || '');
+      setInquiryEmail((prev) => prev || user.email || '');
+    }
+  }, [user]);
+
+  useEffect(() => {
     const fetchPropertyDetail = async () => {
       try {
         setLoading(true);
+        setActiveImageIdx(0);
         const res = await api.get(`/properties/${id}`);
         if (res.data.success) {
           setProperty(res.data.data);
@@ -66,6 +79,8 @@ const PropertyDetailPage = () => {
     if (P > 0 && r > 0 && n > 0) {
       const emi = Math.round((P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
       setCalculatedEMI(emi);
+    } else {
+      setCalculatedEMI(0);
     }
   }, [loanAmount, interestRate, tenureYears]);
 
@@ -112,10 +127,23 @@ const PropertyDetailPage = () => {
     );
   }
 
+  const handleSaveProperty = () => {
+    if (!isAuthenticated) {
+      alert('Please sign in with your mobile number to save properties.');
+      return;
+    }
+    if (isAdmin) {
+      alert('Favorites shortlist is available for customer accounts.');
+      return;
+    }
+    toggleSavedProperty(property._id);
+  };
+
   const isSaved = isSavedProperty(property._id);
   const images = property.images && property.images.length > 0
     ? property.images
     : [{ url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80' }];
+  const mainImg = images[activeImageIdx] || images[0];
 
   return (
     <div className="property-detail-container">
@@ -125,7 +153,7 @@ const PropertyDetailPage = () => {
           <ArrowLeft size={16} /> Back to all listings
         </Link>
         <button
-          onClick={() => toggleSavedProperty(property._id)}
+          onClick={handleSaveProperty}
           className={`btn btn-outline btn-sm ${isSaved ? 'btn-danger' : ''}`}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
         >
@@ -161,22 +189,63 @@ const PropertyDetailPage = () => {
         </div>
       </div>
 
-      {/* Gallery Grid */}
+      {/* Gallery Grid with Crossfade */}
       <div className="property-gallery-grid">
-        <img src={images[0].url} alt={property.title} className="gallery-main-img" />
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={mainImg.url}
+            initial={{ opacity: 0.3, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0.3 }}
+            transition={{ duration: 0.35, ease: LUXURY_EASE }}
+            src={mainImg.url}
+            alt={mainImg.caption || property.title}
+            className="gallery-main-img"
+            onError={(e) => {
+              e.target.src = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80';
+            }}
+          />
+        </AnimatePresence>
         <div className="gallery-sub-grid">
           <img
             src={images[1] ? images[1].url : images[0].url}
             alt="Interior view"
             className="gallery-sub-img"
+            style={{ cursor: 'pointer', opacity: activeImageIdx === 1 ? 0.85 : 1 }}
+            onClick={() => images[1] && setActiveImageIdx(1)}
           />
           <img
             src={images[2] ? images[2].url : images[0].url}
             alt="Balcony / Amenities"
             className="gallery-sub-img"
+            style={{ cursor: 'pointer', opacity: activeImageIdx === 2 ? 0.85 : 1 }}
+            onClick={() => images[2] && setActiveImageIdx(2)}
           />
         </div>
       </div>
+
+      {images.length > 1 && (
+        <div style={{ display: 'flex', gap: '10px', marginTop: '-20px', marginBottom: '28px', overflowX: 'auto' }}>
+          {images.map((img, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActiveImageIdx(idx)}
+              style={{
+                width: '84px',
+                height: '58px',
+                borderRadius: 'var(--radius-sm)',
+                overflow: 'hidden',
+                padding: 0,
+                border: activeImageIdx === idx ? '2px solid var(--accent)' : '1px solid var(--border-color)',
+                flexShrink: 0
+              }}
+            >
+              <img src={img.url} alt={img.caption || `View ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Two Columns Layout */}
       <div className="detail-layout-columns">
@@ -397,6 +466,25 @@ const PropertyDetailPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Similar Properties */}
+      {similar.length > 0 && (
+        <ScrollReveal direction="up">
+          <section style={{ marginTop: '60px' }}>
+            <h2 style={{ fontSize: '1.8rem', color: 'var(--primary)', marginBottom: '8px' }}>Similar Properties You May Like</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
+              Explore comparable residences in {property.location?.city} or similar configurations.
+            </p>
+            <StaggerContainer className="properties-grid" staggerDelay={0.09}>
+              {similar.map((item) => (
+                <StaggerItem key={item._id}>
+                  <PropertyCard property={item} />
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </section>
+        </ScrollReveal>
+      )}
 
       {/* Floating Chat Widget with context passed */}
       <ChatWidget propertyContext={property} />
