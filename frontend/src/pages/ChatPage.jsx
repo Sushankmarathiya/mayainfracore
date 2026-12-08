@@ -68,21 +68,21 @@ const ChatPage = () => {
     <div style={{ maxWidth: '960px', margin: '40px auto 80px', padding: '0 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h1 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>Maya AI Property Chatbot</h1>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--text-heading)' }}>Maya AI Property Chatbot</h1>
           <p style={{ color: 'var(--text-muted)' }}>
             Instant automated assistance to discover properties by city or budget, compute EMIs, and book site visits.
           </p>
         </div>
         {messages.length > 0 && (
-          <button type="button" className="btn btn-outline btn-sm" onClick={clearChat}>
+          <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} type="button" className="btn btn-outline btn-sm" onClick={clearChat}>
             <RotateCcw size={15} /> New Conversation
-          </button>
+          </motion.button>
         )}
       </div>
 
       <div
         style={{
-          background: '#ffffff',
+          background: 'var(--bg-card)',
           borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--border-color)',
           boxShadow: 'var(--shadow-lg)',
@@ -96,7 +96,7 @@ const ChatPage = () => {
         <div
           style={{
             padding: '18px 24px',
-            background: 'linear-gradient(135deg, var(--primary), #1e293b)',
+            background: 'linear-gradient(135deg, #0f172a, #1e293b)',
             color: '#ffffff',
             display: 'flex',
             alignItems: 'center',
@@ -139,7 +139,7 @@ const ChatPage = () => {
             flex: 1,
             padding: '24px',
             overflowY: 'auto',
-            background: '#f8fafc',
+            background: 'var(--bg-main)',
             display: 'flex',
             flexDirection: 'column',
             gap: '16px'
@@ -151,8 +151,10 @@ const ChatPage = () => {
             </div>
           ) : messages.length === 0 ? (
             <div style={{ textAlign: 'center', margin: 'auto', color: 'var(--text-muted)' }}>
-              <Bot size={52} style={{ color: 'var(--accent)', margin: '0 auto 12px' }} />
-              <h3 style={{ color: 'var(--primary)' }}>Welcome to Maya AI Assistant</h3>
+              <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}>
+                <Bot size={52} style={{ color: 'var(--accent)', margin: '0 auto 12px' }} />
+              </motion.div>
+              <h3 style={{ color: 'var(--text-heading)' }}>Welcome to Maya AI Assistant</h3>
               <p style={{ maxWidth: '460px', margin: '8px auto', fontSize: '0.92rem' }}>
                 Ask a question below or pick a quick prompt to get instant property matches, RERA info, or EMI estimates.
               </p>
@@ -184,7 +186,7 @@ const ChatPage = () => {
                       borderRadius: '16px',
                       fontSize: '0.92rem',
                       lineHeight: '1.5',
-                      background: isUser ? 'var(--primary)' : '#ffffff',
+                      background: isUser ? 'linear-gradient(135deg, #d97706, #b45309)' : 'var(--bg-card)',
                       color: isUser ? '#ffffff' : 'var(--text-main)',
                       border: isUser ? 'none' : '1px solid var(--border-color)',
                       boxShadow: 'var(--shadow-sm)'
@@ -195,36 +197,37 @@ const ChatPage = () => {
                     {m.recommendations && m.recommendations.length > 0 && (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginTop: '12px' }}>
                         {m.recommendations.map((prop) => (
-                          <Link
-                            key={prop._id}
-                            to={`/properties/${prop._id}`}
-                            style={{
-                              display: 'flex',
-                              gap: '10px',
-                              padding: '10px',
-                              borderRadius: '10px',
-                              background: '#f8fafc',
-                              border: '1px solid var(--border-color)',
-                              alignItems: 'center'
-                            }}
-                          >
-                            <img
-                              src={prop.image}
-                              alt={prop.title}
-                              style={{ width: '64px', height: '64px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
-                            />
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {prop.title}
+                          <motion.div key={prop._id} whileHover={{ y: -2 }}>
+                            <Link
+                              to={`/properties/${prop._id}`}
+                              style={{
+                                display: 'flex',
+                                gap: '10px',
+                                padding: '10px',
+                                borderRadius: '10px',
+                                background: 'var(--bg-subtle)',
+                                border: '1px solid var(--border-color)',
+                                alignItems: 'center'
+                              }}
+                            >
+                              <img
+                                src={prop.image}
+                                alt={prop.title}
+                                style={{ width: '64px', height: '64px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }}
+                              />
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontWeight: '700', fontSize: '0.84rem', color: 'var(--text-heading)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {prop.title}
+                                </div>
+                                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                  <MapPin size={12} /> {prop.city} • {prop.bedrooms ? `${prop.bedrooms} BHK` : prop.propertyType}
+                                </div>
+                                <div style={{ fontWeight: '800', fontSize: '0.86rem', color: 'var(--accent)', marginTop: '3px' }}>
+                                  {formatINR(prop.price)}
+                                </div>
                               </div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <MapPin size={12} /> {prop.city} • {prop.bedrooms ? `${prop.bedrooms} BHK` : prop.propertyType}
-                              </div>
-                              <div style={{ fontWeight: '800', fontSize: '0.86rem', color: 'var(--accent)', marginTop: '3px' }}>
-                                {formatINR(prop.price)}
-                              </div>
-                            </div>
-                          </Link>
+                            </Link>
+                          </motion.div>
                         ))}
                       </div>
                     )}
@@ -241,7 +244,7 @@ const ChatPage = () => {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              style={{ alignSelf: 'flex-start', padding: '12px 16px', borderRadius: '14px', background: '#ffffff', border: '1px solid var(--border-color)', fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '10px' }}
+              style={{ alignSelf: 'flex-start', padding: '12px 16px', borderRadius: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '10px' }}
             >
               <span>Maya AI is searching listings</span>
               <span className="typing-dots">
@@ -254,24 +257,26 @@ const ChatPage = () => {
 
         {/* Quick Reply Chips */}
         {activeQuickReplies.length > 0 && (
-          <div style={{ padding: '10px 20px', background: '#ffffff', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ padding: '10px 20px', background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {activeQuickReplies.map((prompt) => (
-              <button
+              <motion.button
                 key={prompt}
                 type="button"
+                whileHover={{ scale: 1.04, y: -1 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => handleQuickPrompt(prompt)}
                 style={{
                   fontSize: '0.78rem',
                   fontWeight: '600',
                   padding: '6px 12px',
                   borderRadius: '9999px',
-                  background: '#fef3c7',
-                  color: '#92400e',
-                  border: '1px solid #fde68a'
+                  background: 'var(--badge-gold-bg)',
+                  color: 'var(--badge-gold-text)',
+                  border: '1px solid var(--badge-gold-border)'
                 }}
               >
                 {prompt}
-              </button>
+              </motion.button>
             ))}
           </div>
         )}
@@ -282,7 +287,7 @@ const ChatPage = () => {
           style={{
             padding: '16px 20px',
             borderTop: '1px solid var(--border-color)',
-            background: '#ffffff',
+            background: 'var(--bg-card)',
             display: 'flex',
             gap: '12px'
           }}

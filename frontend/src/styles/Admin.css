@@ -1,8 +1,9 @@
 /* Admin Dashboard Layout */
 .admin-layout {
   min-height: calc(100vh - 80px);
-  background-color: #f1f5f9;
+  background-color: var(--bg-main);
   padding: 32px 24px;
+  transition: background-color 0.4s ease;
 }
 
 .admin-header-row {
@@ -10,11 +11,13 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .admin-title-area h1 {
   font-size: 2rem;
-  color: var(--primary);
+  color: var(--text-heading);
   margin-bottom: 4px;
 }
 
@@ -46,8 +49,8 @@
 }
 
 .admin-tab-link.active, .admin-tab-link:hover {
-  background-color: var(--primary);
-  color: #ffffff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 /* Stat Cards */
@@ -59,7 +62,7 @@
 }
 
 .stat-card {
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: var(--radius-lg);
   padding: 24px;
   border: 1px solid var(--border-color);
@@ -67,6 +70,13 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent);
 }
 
 .stat-icon-wrap {
@@ -80,29 +90,29 @@
 }
 
 .stat-icon-gold {
-  background-color: #fef3c7;
-  color: #d97706;
+  background-color: var(--badge-gold-bg);
+  color: var(--badge-gold-text);
 }
 
 .stat-icon-blue {
-  background-color: #dbeafe;
-  color: #2563eb;
+  background-color: var(--badge-info-bg);
+  color: var(--badge-info-text);
 }
 
 .stat-icon-emerald {
-  background-color: #d1fae5;
-  color: #059669;
+  background-color: var(--badge-success-bg);
+  color: var(--badge-success-text);
 }
 
 .stat-icon-purple {
-  background-color: #ede9fe;
-  color: #7c3aed;
+  background-color: var(--badge-purple-bg);
+  color: var(--badge-purple-text);
 }
 
 .stat-number {
   font-size: 1.8rem;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--text-heading);
   line-height: 1.1;
 }
 
@@ -115,7 +125,7 @@
 
 /* Data Table Container */
 .admin-card-table {
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
@@ -134,7 +144,7 @@
 .table-header-title {
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--text-heading);
 }
 
 .table-responsive {
@@ -150,7 +160,7 @@
 }
 
 .custom-table th {
-  background-color: #f8fafc;
+  background-color: var(--bg-subtle);
   padding: 14px 20px;
   font-weight: 700;
   color: var(--text-muted);
@@ -168,7 +178,7 @@
 }
 
 .custom-table tr:hover {
-  background-color: #f8fafc;
+  background-color: var(--bg-subtle);
 }
 
 /* Modals */
@@ -178,8 +188,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
+  background-color: rgba(4, 7, 15, 0.72);
+  backdrop-filter: blur(6px);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -188,13 +198,14 @@
 }
 
 .modal-content {
-  background: #ffffff;
+  background: var(--bg-card);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-color);
   padding: 32px;
   position: relative;
 }
@@ -217,8 +228,8 @@
 }
 
 .modal-close-btn:hover {
-  background-color: #f1f5f9;
-  color: var(--primary);
+  background-color: var(--bg-subtle);
+  color: var(--text-heading);
 }
 
 /* Audit log timeline */
@@ -229,8 +240,7 @@
   font-weight: 700;
 }
 
-.act-create { background: #d1fae5; color: #065f46; }
-.act-update { background: #dbeafe; color: #1e40af; }
-.act-delete { background: #fee2e2; color: #991b1b; }
-.act-login { background: #ede9fe; color: #5b21b6; }
-
+.act-create { background: var(--badge-success-bg); color: var(--badge-success-text); }
+.act-update { background: var(--badge-info-bg); color: var(--badge-info-text); }
+.act-delete { background: var(--badge-danger-bg); color: var(--badge-danger-text); }
+.act-login { background: var(--badge-purple-bg); color: var(--badge-purple-text); }

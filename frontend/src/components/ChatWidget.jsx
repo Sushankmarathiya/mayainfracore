@@ -81,7 +81,7 @@ const ChatWidget = ({ propertyContext = null }) => {
             <div
               style={{
                 padding: '14px 18px',
-                background: 'linear-gradient(135deg, var(--primary), #1e293b)',
+                background: 'linear-gradient(135deg, #0f172a, #1e293b)',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -142,13 +142,13 @@ const ChatWidget = ({ propertyContext = null }) => {
               <div
                 style={{
                   padding: '8px 16px',
-                  background: '#fffbeb',
-                  borderBottom: '1px solid #fde68a',
+                  background: 'var(--badge-gold-bg)',
+                  borderBottom: '1px solid var(--badge-gold-border)',
                   fontSize: '0.76rem',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  color: '#92400e'
+                  color: 'var(--badge-gold-text)'
                 }}
               >
                 <Building size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
@@ -167,7 +167,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
-                background: '#f8fafc'
+                background: 'var(--bg-main)'
               }}
             >
               {messages.length === 0 ? (
@@ -183,7 +183,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                   >
                     <Bot size={38} style={{ color: 'var(--accent)', margin: '0 auto 10px', display: 'block' }} />
                   </motion.div>
-                  <strong style={{ color: 'var(--primary)' }}>Hi! I'm Maya AI Assistant</strong>
+                  <strong style={{ color: 'var(--text-heading)' }}>Hi! I'm Maya AI Assistant</strong>
                   <p style={{ marginTop: '6px', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                     Ask me to search properties by city or budget, estimate home loan EMIs, or help book a site visit.
                   </p>
@@ -214,7 +214,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                           borderRadius: '14px',
                           fontSize: '0.84rem',
                           lineHeight: '1.45',
-                          background: isUser ? 'linear-gradient(135deg, var(--primary), #1e293b)' : '#ffffff',
+                          background: isUser ? 'linear-gradient(135deg, #d97706, #b45309)' : 'var(--bg-card)',
                           color: isUser ? '#ffffff' : 'var(--text-main)',
                           boxShadow: 'var(--shadow-sm)',
                           border: isUser ? 'none' : '1px solid var(--border-color)',
@@ -236,7 +236,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                                     gap: '10px',
                                     padding: '8px',
                                     borderRadius: '8px',
-                                    background: '#f8fafc',
+                                    background: 'var(--bg-subtle)',
                                     border: '1px solid var(--border-color)',
                                     alignItems: 'center'
                                   }}
@@ -247,7 +247,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                                     style={{ width: '54px', height: '54px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }}
                                   />
                                   <div style={{ minWidth: 0, flex: 1 }}>
-                                    <div style={{ fontWeight: '700', fontSize: '0.78rem', color: 'var(--primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    <div style={{ fontWeight: '700', fontSize: '0.78rem', color: 'var(--text-heading)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                       {prop.title}
                                     </div>
                                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -275,7 +275,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={{ alignSelf: 'flex-start', padding: '10px 14px', borderRadius: '14px', background: '#ffffff', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}
+                  style={{ alignSelf: 'flex-start', padding: '10px 14px', borderRadius: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <span>Maya AI</span>
                   <span className="typing-dots">
@@ -288,7 +288,7 @@ const ChatWidget = ({ propertyContext = null }) => {
 
             {/* Quick Replies */}
             {activeQuickReplies.length > 0 && (
-              <div style={{ padding: '8px 12px', background: '#ffffff', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div style={{ padding: '8px 12px', background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {activeQuickReplies.map((qr) => (
                   <motion.button
                     key={qr}
@@ -301,9 +301,9 @@ const ChatWidget = ({ propertyContext = null }) => {
                       fontWeight: '600',
                       padding: '4px 10px',
                       borderRadius: '9999px',
-                      background: '#fef3c7',
-                      color: '#92400e',
-                      border: '1px solid #fde68a'
+                      background: 'var(--badge-gold-bg)',
+                      color: 'var(--badge-gold-text)',
+                      border: '1px solid var(--badge-gold-border)'
                     }}
                   >
                     {qr}
@@ -318,7 +318,7 @@ const ChatWidget = ({ propertyContext = null }) => {
               style={{
                 padding: '10px 14px',
                 borderTop: '1px solid var(--border-color)',
-                background: '#ffffff',
+                background: 'var(--bg-card)',
                 display: 'flex',
                 gap: '8px',
                 alignItems: 'center'
@@ -336,7 +336,8 @@ const ChatWidget = ({ propertyContext = null }) => {
                   borderRadius: '9999px',
                   fontSize: '0.85rem',
                   outline: 'none',
-                  backgroundColor: '#f8fafc'
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-main)'
                 }}
               />
               <motion.button
@@ -348,7 +349,7 @@ const ChatWidget = ({ propertyContext = null }) => {
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  background: inputText.trim() && !isTyping ? 'var(--accent)' : '#cbd5e1',
+                  background: inputText.trim() && !isTyping ? 'var(--accent)' : 'var(--border-strong)',
                   color: '#ffffff',
                   display: 'flex',
                   alignItems: 'center',

@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const { app } = require('../src/server');
 const User = require('../src/models/User');
 const Admin = require('../src/models/Admin');
+const smsService = require('../src/services/smsService');
 
 const TEST_DB = 'mongodb://127.0.0.1:27017/mayainfracore_test';
 
@@ -17,45 +18,60 @@ afterAll(async () => {
   await mongoose.disconnect();
 });
 
-describe('Authentication API Tests', () => {
+describe('Authentication API Tests (Real OTP Security)', () => {
   const testPhone = '+919999888877';
+  let capturedOtp = '';
 
-  test('POST /api/auth/send-otp - should generate and send OTP for valid phone', async () => {
+  test('POST /api/auth/send-otp - dispatches real 6-digit OTP without leaking it in HTTP JSON', async () => {
+    const spy = jest.spyOn(smsService, 'sendOTP').mockImplementation(async (phone, otp) => {
+      capturedOtp = otp;
+      return { success: true, provider: 'test-spy' };
+    });
+
     const res = await request(app)
       .post('/api/auth/send-otp')
       .send({ phone: testPhone });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.otp).toBeDefined();
+    expect(res.body.otp).toBeUndefined();
+    expect(capturedOtp).toMatch(/^\d{6}$/);
+
+    // Verify OTP is stored hashed, not plaintext
+    const dbUser = await User.findOne({ phone: testPhone }).select('+otp.code');
+    expect(dbUser.otp.code).toBeDefined();
+    expect(dbUser.otp.code).not.toBe(capturedOtp);
+
+    spy.mockRestore();
   });
 
-  test('POST /api/auth/verify-otp - should authenticate with correct OTP', async () => {
-    // In dev/test mode, verifyOTP also accepts demo OTP 123456
+  test('POST /api/auth/verify-otp - should reject hardcoded 123456 demo bypass when not matched', async () => {
+    if (capturedOtp === '123456') capturedOtp = '654321';
     const res = await request(app)
       .post('/api/auth/verify-otp')
       .send({
         phone: testPhone,
-        otp: '123456',
-        name: 'Test Buyer'
+        otp: '123456'
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  test('POST /api/auth/verify-otp - should authenticate with the real generated OTP', async () => {
+    const res = await request(app)
+      .post('/api/auth/verify-otp')
+      .send({
+        phone: testPhone,
+        otp: capturedOtp,
+        name: 'Real Client'
       });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.token).toBeDefined();
     expect(res.body.user.phone).toBe(testPhone);
-  });
-
-  test('POST /api/auth/verify-otp - should reject invalid OTP', async () => {
-    const res = await request(app)
-      .post('/api/auth/verify-otp')
-      .send({
-        phone: testPhone,
-        otp: '000000'
-      });
-
-    expect(res.status).toBe(400);
-    expect(res.body.success).toBe(false);
+    expect(res.body.user.name).toBe('Real Client');
   });
 
   test('POST /api/auth/admin-login - should authenticate admin with valid credentials', async () => {
@@ -80,4 +96,3 @@ describe('Authentication API Tests', () => {
     expect(res.body.admin.role).toBe('main_admin');
   });
 });
-

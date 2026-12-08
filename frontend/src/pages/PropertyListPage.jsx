@@ -141,9 +141,9 @@ const PropertyListPage = () => {
             Searching database for matching properties...
           </div>
         ) : properties.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '80px 20px', background: '#fff', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
+          <div style={{ textAlign: 'center', padding: '80px 20px', background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
             <Building2 size={48} style={{ color: 'var(--accent)', margin: '0 auto 16px' }} />
-            <h3>No Properties Found</h3>
+            <h3 style={{ color: 'var(--text-heading)' }}>No Properties Found</h3>
             <p style={{ color: 'var(--text-muted)', marginTop: '8px', maxWidth: '400px', margin: '8px auto 20px' }}>
               We could not find any properties matching your current filter criteria. Try clearing some filters.
             </p>

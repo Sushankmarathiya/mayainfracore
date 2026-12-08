@@ -113,7 +113,7 @@ const generateChatbotReply = async ({ text, userName, propertyId }) => {
   if (/\b(rera|legal|verified|verify|trust|safe|otp|login|register|save|favorite|shortlist)\b/i.test(lower)) {
     if (/\b(otp|login|register|account|save|favorite|shortlist)\b/i.test(lower)) {
       return {
-        message: `You can register or sign in instantly on the **Sign In / Register** page using your 10-digit mobile number and a 6-digit SMS OTP (demo OTP \`123456\` works in development). Once signed in, click the heart icon on any listing to save it to your **Saved Properties** shortlist!`,
+        message: `You can register or sign in instantly on the **Sign In / Register** page using your 10-digit mobile number and a 6-digit SMS OTP. Once signed in, click the heart icon on any listing to save it to your **Saved Properties** shortlist!`,
         recommendations: [],
         quickReplies: ['Show Featured Properties', 'Properties in Bengaluru', 'Calculate Home Loan EMI']
       };
@@ -173,6 +173,13 @@ const generateChatbotReply = async ({ text, userName, propertyId }) => {
 
     // Fallback to featured properties when strict filter has 0 results
     const fallback = await Property.find({ status: 'Available' }).sort({ isFeatured: -1, createdAt: -1 }).limit(3);
+    if (fallback.length === 0) {
+      return {
+        message: `No active property listings are published right now. New listings added by our team will appear here automatically—or you can reach our advisory desk at **+91 22 8900 1200**.`,
+        recommendations: [],
+        quickReplies: ['Calculate Home Loan EMI', 'Contact Advisor', 'RERA & Verification']
+      };
+    }
     return {
       message: `I couldn't find an exact match for that combination right now, but here are our most popular available properties you might like:`,
       recommendations: fallback.map(toRecommendationSnapshot),
@@ -191,6 +198,13 @@ const generateChatbotReply = async ({ text, userName, propertyId }) => {
 
   // 7. Smart default response
   const featured = await Property.find({ status: 'Available', isFeatured: true }).sort({ createdAt: -1 }).limit(2);
+  if (featured.length === 0) {
+    return {
+      message: `I'm **Maya AI**, your Maya Infracore property assistant! Ask me to estimate home loan EMIs, explain RERA verification, or share contact details for scheduling a consultation.`,
+      recommendations: [],
+      quickReplies: ['Calculate Home Loan EMI', 'Contact Advisor', 'RERA & Verification']
+    };
+  }
   return {
     message: `I'm **Maya AI**, your Maya Infracore property assistant! Try asking me things like *"3 BHK apartments in Mumbai"*, *"luxury villas"*, *"properties under 2 cr"*, *"EMI for 1.5 cr"*, or *"how to book a site visit"*. Meanwhile, here are two featured residences:`,
     recommendations: featured.map(toRecommendationSnapshot),

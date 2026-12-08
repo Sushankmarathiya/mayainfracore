@@ -170,7 +170,7 @@ const PropertyDetailPage = () => {
             <span className="badge badge-info">{property.listingType}</span>
             {property.isVerified && <span className="badge badge-success">RERA Verified</span>}
           </div>
-          <h1 style={{ fontSize: '2.4rem', color: 'var(--primary)', marginBottom: '8px' }}>{property.title}</h1>
+          <h1 style={{ fontSize: '2.4rem', color: 'var(--text-heading)', marginBottom: '8px' }}>{property.title}</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.95rem' }}>
             <MapPin size={18} style={{ color: 'var(--accent)' }} />
             <span>{property.location?.address}, {property.location?.city}, {property.location?.state}</span>
@@ -253,7 +253,7 @@ const PropertyDetailPage = () => {
         <div>
           {/* Key Specs Card */}
           <div className="detail-box">
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '20px', color: 'var(--primary)' }}>Key Specifications</h3>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '20px', color: 'var(--text-heading)' }}>Key Specifications</h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '20px' }}>
               <div style={{ borderLeft: '3px solid var(--accent)', paddingLeft: '12px' }}>
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block' }}>Carpet Area</span>
@@ -284,7 +284,7 @@ const PropertyDetailPage = () => {
 
           {/* Description */}
           <div className="detail-box">
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '16px', color: 'var(--primary)' }}>About This Property</h3>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '16px', color: 'var(--text-heading)' }}>About This Property</h3>
             <p style={{ color: 'var(--text-main)', lineHeight: '1.8', whiteSpace: 'pre-line' }}>
               {property.description}
             </p>
@@ -293,7 +293,7 @@ const PropertyDetailPage = () => {
           {/* Amenities */}
           {property.amenities && property.amenities.length > 0 && (
             <div className="detail-box">
-              <h3 style={{ fontSize: '1.25rem', marginBottom: '16px', color: 'var(--primary)' }}>World-Class Amenities</h3>
+              <h3 style={{ fontSize: '1.25rem', marginBottom: '16px', color: 'var(--text-heading)' }}>World-Class Amenities</h3>
               <div className="amenities-pills-wrap">
                 {property.amenities.map((amenity, idx) => (
                   <div key={idx} className="amenity-pill">
@@ -362,7 +362,7 @@ const PropertyDetailPage = () => {
         <div>
           {/* Inquiry Form Card */}
           <div className="detail-box" style={{ position: 'sticky', top: '90px' }}>
-            <h3 style={{ fontSize: '1.25rem', color: 'var(--primary)', marginBottom: '8px' }}>
+            <h3 style={{ fontSize: '1.25rem', color: 'var(--text-heading)', marginBottom: '8px' }}>
               Connect with Senior Property Advisor
             </h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '20px' }}>
@@ -370,7 +370,7 @@ const PropertyDetailPage = () => {
             </p>
 
             {inquirySuccess ? (
-              <div style={{ background: '#d1fae5', color: '#065f46', padding: '16px', borderRadius: 'var(--radius-md)', fontSize: '0.9rem', marginBottom: '16px' }}>
+              <div style={{ background: 'var(--badge-success-bg)', color: 'var(--badge-success-text)', padding: '16px', borderRadius: 'var(--radius-md)', fontSize: '0.9rem', marginBottom: '16px' }}>
                 <CheckCircle2 size={20} style={{ marginBottom: '6px' }} />
                 <div>{inquirySuccess}</div>
               </div>
@@ -457,8 +457,8 @@ const PropertyDetailPage = () => {
               </button>
             </form>
 
-            <div style={{ marginTop: '20px', padding: '16px', background: '#f8fafc', borderRadius: 'var(--radius-md)', border: '1px solid #e2e8f0', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              <div style={{ fontWeight: '700', color: 'var(--primary)', marginBottom: '4px' }}>
+            <div style={{ marginTop: '20px', padding: '16px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontWeight: '700', color: 'var(--text-heading)', marginBottom: '4px' }}>
                 Direct Hotline: +91 22 8900 1200
               </div>
               <div>Available Monday to Sunday, 9:00 AM - 8:00 PM IST</div>
@@ -471,7 +471,7 @@ const PropertyDetailPage = () => {
       {similar.length > 0 && (
         <ScrollReveal direction="up">
           <section style={{ marginTop: '60px' }}>
-            <h2 style={{ fontSize: '1.8rem', color: 'var(--primary)', marginBottom: '8px' }}>Similar Properties You May Like</h2>
+            <h2 style={{ fontSize: '1.8rem', color: 'var(--text-heading)', marginBottom: '8px' }}>Similar Properties You May Like</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
               Explore comparable residences in {property.location?.city} or similar configurations.
             </p>

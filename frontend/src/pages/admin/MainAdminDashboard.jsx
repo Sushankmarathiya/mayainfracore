@@ -213,8 +213,8 @@ const MainAdminDashboard = () => {
               <div className="table-header-title" style={{ marginBottom: '14px' }}>Portfolio Distribution by Category</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {(dashboardData?.propertyTypeDistribution || []).map((item) => (
-                  <div key={item._id || 'Other'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#f8fafc', borderRadius: '8px' }}>
-                    <span style={{ fontWeight: '600', color: 'var(--primary)' }}>{item._id || 'Other'}</span>
+                  <div key={item._id || 'Other'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
+                    <span style={{ fontWeight: '600', color: 'var(--text-heading)' }}>{item._id || 'Other'}</span>
                     <span className="badge badge-gold">{item.count} Listings</span>
                   </div>
                 ))}
@@ -225,8 +225,8 @@ const MainAdminDashboard = () => {
               <div className="table-header-title" style={{ marginBottom: '14px' }}>Most Active Administrators</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {(dashboardData?.topActiveAdmins || []).map((item, idx) => (
-                  <div key={item._id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#f8fafc', borderRadius: '8px' }}>
-                    <span style={{ fontWeight: '600', color: 'var(--primary)' }}>{item._id}</span>
+                  <div key={item._id || idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '8px' }}>
+                    <span style={{ fontWeight: '600', color: 'var(--text-heading)' }}>{item._id}</span>
                     <span className="badge badge-info">{item.count} Actions</span>
                   </div>
                 ))}
@@ -270,7 +270,7 @@ const MainAdminDashboard = () => {
             </div>
 
             {/* Filter Pills for Activity Logs */}
-            <div style={{ padding: '12px 24px', background: '#f8fafc', borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ padding: '12px 24px', background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-color)', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {[
                 { label: 'All Activities', value: '' },
                 { label: 'Properties Added', value: 'PROPERTY_CREATE' },
@@ -372,7 +372,7 @@ const MainAdminDashboard = () => {
               style={{ maxWidth: '640px' }}
             >
               <div className="modal-header">
-                <h2 style={{ fontSize: '1.25rem', color: 'var(--primary)' }}>
+                <h2 style={{ fontSize: '1.25rem', color: 'var(--text-heading)' }}>
                   Audit Change Snapshot — {selectedLog.action}
                 </h2>
                 <button className="modal-close-btn" onClick={() => setSelectedLog(null)}>
@@ -385,13 +385,13 @@ const MainAdminDashboard = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                 <div>
                   <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--danger)', marginBottom: '6px' }}>BEFORE</div>
-                  <pre style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)' }}>
+                  <pre style={{ background: 'var(--bg-subtle)', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)', color: 'var(--text-main)' }}>
                     {selectedLog.changes?.before ? JSON.stringify(selectedLog.changes.before, null, 2) : 'None (New Record)'}
                   </pre>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--success)', marginBottom: '6px' }}>AFTER</div>
-                  <pre style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)' }}>
+                  <pre style={{ background: 'var(--bg-subtle)', padding: '12px', borderRadius: '8px', fontSize: '0.75rem', overflow: 'auto', maxHeight: '260px', border: '1px solid var(--border-color)', color: 'var(--text-main)' }}>
                     {selectedLog.changes?.after ? JSON.stringify(selectedLog.changes.after, null, 2) : 'Deleted'}
                   </pre>
                 </div>
@@ -419,7 +419,7 @@ const MainAdminDashboard = () => {
               style={{ maxWidth: '520px' }}
             >
             <div className="modal-header">
-              <h2 style={{ fontSize: '1.3rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '1.3rem', color: 'var(--text-heading)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Bell size={20} style={{ color: 'var(--accent)' }} />
                 Platform Push Notification Broadcast
               </h2>
@@ -429,7 +429,7 @@ const MainAdminDashboard = () => {
             </div>
 
             {broadcastSuccess && (
-              <div style={{ background: '#d1fae5', color: '#065f46', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
+              <div style={{ background: 'var(--badge-success-bg)', color: 'var(--badge-success-text)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
                 {broadcastSuccess}
               </div>
             )}

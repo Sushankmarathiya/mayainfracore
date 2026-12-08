@@ -1,13 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Building2, Heart, Bot, Shield, User, LogOut, ChevronDown, Menu, X } from 'lucide-react';
+import {
+  Building2, Heart, Bot, Shield, User, LogOut,
+  ChevronDown, Menu, X, Sun, Moon, Clock
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../context/ThemeContext';
 import NotificationCenter from './NotificationCenter';
 import { LUXURY_EASE, SPRING_SNAPPY } from './MotionPrimitives';
 
 const Navigation = () => {
   const { user, admin, isAuthenticated, isAdmin, isMainAdmin, logout } = useAuth();
+  const { themeMode, isDark, formattedTime, cycleThemeMode } = useTheme();
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -66,13 +71,22 @@ const Navigation = () => {
     );
   };
 
+  const themeLabel =
+    themeMode === 'auto'
+      ? `Auto (${isDark ? 'Night' : 'Day'})`
+      : themeMode === 'day'
+        ? 'Bright Day'
+        : 'Dark Night';
+
+  const ThemeIcon = themeMode === 'auto' ? (isDark ? Moon : Sun) : themeMode === 'day' ? Sun : Moon;
+
   return (
     <nav className="navbar">
       <div className="nav-container">
         {/* Brand Logo */}
         <Link to="/" className="brand-logo">
           <motion.div
-            whileHover={{ rotate: [0, -6, 6, 0], scale: 1.06 }}
+            whileHover={{ rotate: [0, -6, 6, 0], scale: 1.07 }}
             transition={{ duration: 0.45 }}
             className="brand-logo-badge"
           >
@@ -105,14 +119,41 @@ const Navigation = () => {
           )}
 
           {isMainAdmin && (
-            <NavLinkItem to="/admin/main" style={{ color: '#b45309', fontWeight: '700' }}>
+            <NavLinkItem to="/admin/main" style={{ color: 'var(--accent)', fontWeight: '700' }}>
               👑 Main Admin
             </NavLinkItem>
           )}
         </div>
 
-        {/* Actions */}
+        {/* Actions: Theme Toggle + Notifications + Account */}
         <div className="nav-actions">
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={cycleThemeMode}
+            className="theme-toggle-pill"
+            title={`Theme Mode: ${themeLabel} • Local Time ${formattedTime} (Click to switch: Auto → Day → Night)`}
+            aria-label="Switch day or night theme"
+          >
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={`${themeMode}-${isDark}`}
+                initial={{ rotate: -60, opacity: 0, scale: 0.6 }}
+                animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                exit={{ rotate: 60, opacity: 0, scale: 0.6 }}
+                transition={{ duration: 0.2 }}
+                style={{ display: 'inline-flex', color: 'var(--accent)' }}
+              >
+                <ThemeIcon size={15} />
+              </motion.span>
+            </AnimatePresence>
+            <span>{themeLabel}</span>
+            {themeMode === 'auto' && (
+              <Clock size={12} style={{ color: 'var(--text-muted)' }} />
+            )}
+          </motion.button>
+
           <NotificationCenter />
 
           {isAuthenticated ? (
@@ -124,7 +165,7 @@ const Navigation = () => {
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
+                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: '700' }}>
                   {(admin ? admin.name : user.name || 'U').charAt(0).toUpperCase()}
                 </div>
                 <span style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -150,7 +191,7 @@ const Navigation = () => {
                       position: 'absolute',
                       top: '44px',
                       right: '0',
-                      background: '#ffffff',
+                      background: 'var(--bg-card)',
                       boxShadow: 'var(--shadow-xl)',
                       borderRadius: 'var(--radius-md)',
                       border: '1px solid var(--border-color)',
@@ -159,8 +200,8 @@ const Navigation = () => {
                       overflow: 'hidden'
                     }}
                   >
-                    <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)', background: '#f8fafc' }}>
-                      <div style={{ fontWeight: '700', fontSize: '0.85rem' }}>{admin ? admin.name : user.name}</div>
+                    <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-subtle)' }}>
+                      <div style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--text-heading)' }}>{admin ? admin.name : user.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                         {admin ? `${admin.role === 'main_admin' ? 'Main Admin' : 'Admin'} (${admin.department})` : user.phone}
                       </div>
@@ -171,14 +212,14 @@ const Navigation = () => {
                         <Link
                           to="/profile"
                           onClick={() => setUserDropdownOpen(false)}
-                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid #f1f5f9' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid var(--border-color)' }}
                         >
                           <User size={15} /> My Profile
                         </Link>
                         <Link
                           to="/saved"
                           onClick={() => setUserDropdownOpen(false)}
-                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid #f1f5f9' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid var(--border-color)' }}
                         >
                           <Heart size={15} /> Saved Properties
                         </Link>
@@ -189,7 +230,7 @@ const Navigation = () => {
                       <Link
                         to="/admin"
                         onClick={() => setUserDropdownOpen(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid #f1f5f9' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', fontSize: '0.85rem', color: 'var(--text-main)', borderBottom: '1px solid var(--border-color)' }}
                       >
                         <Shield size={15} /> Admin Dashboard
                       </Link>
@@ -252,7 +293,7 @@ const Navigation = () => {
               </Link>
             )}
             {isMainAdmin && (
-              <Link to="/admin/main" className={`nav-link ${isActive('/admin/main') ? 'active' : ''}`} style={{ color: '#b45309', fontWeight: '700' }}>
+              <Link to="/admin/main" className={`nav-link ${isActive('/admin/main') ? 'active' : ''}`} style={{ color: 'var(--accent)', fontWeight: '700' }}>
                 👑 Main Admin Control
               </Link>
             )}

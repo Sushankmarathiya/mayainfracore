@@ -1,11 +1,14 @@
 const mongoose = require('mongoose');
+const crypto = require('crypto');
+
+const hashOTP = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
       trim: true,
-      default: 'Guest User'
+      default: ''
     },
     email: {
       type: String,
@@ -30,7 +33,9 @@ const userSchema = new mongoose.Schema(
     },
     otp: {
       code: { type: String, select: false },
-      expiresAt: { type: Date, select: false }
+      expiresAt: { type: Date, select: false },
+      sentAt: { type: Date, select: false },
+      attempts: { type: Number, default: 0, select: false }
     },
     savedProperties: [
       {
@@ -59,23 +64,40 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.methods.generateOTP = function () {
-  // Generate 6 digit OTP
-  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  // Cryptographically secure 6-digit OTP
+  const otp = crypto.randomInt(100000, 1000000).toString();
   this.otp = {
-    code: otp,
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000) // 10 minutes expiry
+    code: hashOTP(otp),
+    expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes expiry
+    sentAt: new Date(),
+    attempts: 0
   };
   return otp;
 };
 
 userSchema.methods.verifyOTP = function (candidateOTP) {
   if (!this.otp || !this.otp.code || !this.otp.expiresAt) {
-    return false;
+    return { valid: false, reason: 'No active OTP found. Please request a new code.' };
   }
-  const isNotExpired = new Date() < new Date(this.otp.expiresAt);
-  const isMatch = this.otp.code === candidateOTP || candidateOTP === '123456'; // 123456 as standard testing demo OTP
-  return isNotExpired && isMatch;
+  if ((this.otp.attempts || 0) >= 5) {
+    return { valid: false, reason: 'Too many failed attempts. Please request a new OTP.' };
+  }
+  if (new Date() >= new Date(this.otp.expiresAt)) {
+    return { valid: false, reason: 'OTP has expired. Please request a new code.' };
+  }
+
+  const candidateHash = Buffer.from(hashOTP(String(candidateOTP).trim()), 'utf8');
+  const storedHash = Buffer.from(this.otp.code, 'utf8');
+  if (candidateHash.length !== storedHash.length) {
+    return { valid: false, reason: 'Invalid verification code.' };
+  }
+
+  const isMatch = crypto.timingSafeEqual(candidateHash, storedHash);
+  if (!isMatch) {
+    return { valid: false, reason: 'Invalid verification code. Please check and try again.' };
+  }
+
+  return { valid: true };
 };
 
 module.exports = mongoose.model('User', userSchema);
-

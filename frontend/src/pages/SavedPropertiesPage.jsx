@@ -51,7 +51,7 @@ const SavedPropertiesPage = () => {
   return (
     <div style={{ maxWidth: '1280px', margin: '40px auto 80px', padding: '0 24px' }}>
       <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>My Shortlisted Properties</h1>
+        <h1 style={{ fontSize: '2.2rem', color: 'var(--text-heading)' }}>My Shortlisted Properties</h1>
         <p style={{ color: 'var(--text-muted)' }}>
           Review your favorite luxury listings, compare configurations, or schedule site visits.
         </p>
@@ -62,9 +62,9 @@ const SavedPropertiesPage = () => {
           Loading your saved collection...
         </div>
       ) : savedList.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '80px 20px', background: '#ffffff', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
+        <div style={{ textAlign: 'center', padding: '80px 20px', background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
           <Building2 size={48} style={{ color: 'var(--accent)', margin: '0 auto 16px' }} />
-          <h3>No Shortlisted Properties Yet</h3>
+          <h3 style={{ color: 'var(--text-heading)' }}>No Shortlisted Properties Yet</h3>
           <p style={{ color: 'var(--text-muted)', maxWidth: '420px', margin: '8px auto 24px' }}>
             Browse our curated luxury apartments, villas, and penthouses, and click the heart icon to save them here.
           </p>

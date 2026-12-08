@@ -9,19 +9,40 @@ const notificationService = require('../services/notificationService');
 const { validateSendOTP, validateVerifyOTP, validateAdminLogin } = require('../middleware/validation');
 const { authenticate } = require('../middleware/auth');
 
+const normalizePhone = (phone = '') => {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 10) return `+91${digits}`;
+  if (phone.trim().startsWith('+')) return `+${digits}`;
+  return `+${digits}`;
+};
+
 /**
  * @route   POST /api/auth/send-otp
- * @desc    Generate and send OTP to user mobile number
+ * @desc    Generate and dispatch real 6-digit OTP to mobile number
  * @access  Public
  */
 router.post('/send-otp', validateSendOTP, async (req, res, next) => {
   try {
-    const { phone } = req.body;
-    const cleanPhone = phone.trim();
+    const cleanPhone = normalizePhone(req.body.phone);
 
-    let user = await User.findOne({ phone: cleanPhone });
+    let user = await User.findOne({ phone: cleanPhone }).select('+otp.sentAt');
     if (!user) {
       user = new User({ phone: cleanPhone });
+    }
+
+    // Enforce 30-second cooldown between OTP requests (except in automated tests)
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      user.otp &&
+      user.otp.sentAt &&
+      Date.now() - new Date(user.otp.sentAt).getTime() < 30 * 1000
+    ) {
+      const waitSec = Math.ceil((30 * 1000 - (Date.now() - new Date(user.otp.sentAt).getTime())) / 1000);
+      return res.status(429).json({
+        success: false,
+        message: `Please wait ${waitSec}s before requesting a new OTP.`,
+        retryAfterSeconds: waitSec
+      });
     }
 
     const otp = user.generateOTP();
@@ -31,9 +52,8 @@ router.post('/send-otp', validateSendOTP, async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: `OTP sent successfully to ${cleanPhone}`,
-      // For development/demonstration ease:
-      otp: process.env.NODE_ENV !== 'production' ? otp : undefined
+      message: `Verification code sent to ${cleanPhone}`,
+      provider: smsResult.provider
     });
   } catch (error) {
     next(error);
@@ -47,10 +67,10 @@ router.post('/send-otp', validateSendOTP, async (req, res, next) => {
  */
 router.post('/verify-otp', validateVerifyOTP, async (req, res, next) => {
   try {
-    const { phone, otp, name } = req.body;
-    const cleanPhone = phone.trim();
+    const cleanPhone = normalizePhone(req.body.phone);
+    const { otp, name } = req.body;
 
-    const user = await User.findOne({ phone: cleanPhone }).select('+otp.code +otp.expiresAt');
+    const user = await User.findOne({ phone: cleanPhone }).select('+otp.code +otp.expiresAt +otp.attempts');
     if (!user) {
       return res.status(400).json({
         success: false,
@@ -58,18 +78,22 @@ router.post('/verify-otp', validateVerifyOTP, async (req, res, next) => {
       });
     }
 
-    const isValid = user.verifyOTP(otp.trim());
-    if (!isValid) {
+    const verification = user.verifyOTP(otp);
+    if (!verification.valid) {
+      user.otp.attempts = (user.otp.attempts || 0) + 1;
+      await user.save();
       return res.status(400).json({
         success: false,
-        message: 'Invalid or expired OTP. Please check and try again.'
+        message: verification.reason
       });
     }
 
     // Clear used OTP
     user.otp = undefined;
-    if (name && (!user.name || user.name === 'Guest User')) {
+    if (name && name.trim()) {
       user.name = name.trim();
+    } else if (!user.name) {
+      user.name = 'Maya Member';
     }
     user.lastLogin = new Date();
     await user.save();
@@ -81,12 +105,11 @@ router.post('/verify-otp', validateVerifyOTP, async (req, res, next) => {
       name: user.name
     });
 
-    // Notify user of successful login
     notificationService.notify({
       recipientType: 'User',
       recipientId: user._id,
-      title: 'Welcome to Maya Infracore',
-      message: 'You have logged in successfully. Explore premium properties across India.',
+      title: 'Signed In to Maya Infracore',
+      message: 'Welcome back. Explore verified residences and track your inquiries.',
       type: 'info'
     });
 
@@ -145,7 +168,6 @@ router.post('/admin-login', validateAdminLogin, async (req, res, next) => {
     admin.lastLogin = new Date();
     await admin.save();
 
-    // Log admin login
     await ActivityLog.create({
       admin: admin._id,
       adminName: admin.name,
@@ -205,4 +227,3 @@ router.get('/me', authenticate, async (req, res) => {
 });
 
 module.exports = router;
-

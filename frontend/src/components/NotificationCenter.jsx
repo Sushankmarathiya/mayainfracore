@@ -84,8 +84,8 @@ const NotificationCenter = () => {
             transition={{ duration: 0.2, ease: LUXURY_EASE }}
             className="notification-dropdown"
           >
-            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc' }}>
-              <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--primary)' }}>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-subtle)' }}>
+              <div style={{ fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-heading)' }}>
                 Notifications ({unreadCount} new)
               </div>
               {unreadCount > 0 && (
@@ -113,8 +113,8 @@ const NotificationCenter = () => {
                     onClick={() => handleNotificationClick(n)}
                     style={{
                       padding: '12px 16px',
-                      borderBottom: '1px solid #f1f5f9',
-                      backgroundColor: n.isRead ? '#ffffff' : '#f8fafc',
+                      borderBottom: '1px solid var(--border-color)',
+                      backgroundColor: n.isRead ? 'var(--bg-card)' : 'var(--bg-subtle)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s',
                       display: 'flex',
@@ -124,7 +124,7 @@ const NotificationCenter = () => {
                   >
                     <div style={{ marginTop: '2px', flexShrink: 0 }}>{getIcon(n.type)}</div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: n.isRead ? '500' : '700', color: 'var(--primary)', marginBottom: '2px' }}>
+                      <div style={{ fontSize: '0.85rem', fontWeight: n.isRead ? '500' : '700', color: 'var(--text-heading)', marginBottom: '2px' }}>
                         {n.title}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>

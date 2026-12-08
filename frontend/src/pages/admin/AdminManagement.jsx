@@ -19,7 +19,7 @@ const AdminManagement = () => {
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPhone, setNewAdminPhone] = useState('');
-  const [newAdminPassword, setNewAdminPassword] = useState('Agent@123456');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
   const [newAdminDepartment, setNewAdminDepartment] = useState('Residential Sales');
   const [newAdminRole, setNewAdminRole] = useState('admin');
   const [saving, setSaving] = useState(false);
@@ -83,6 +83,7 @@ const AdminManagement = () => {
         setNewAdminName('');
         setNewAdminEmail('');
         setNewAdminPhone('');
+        setNewAdminPassword('');
         fetchAdmins();
         setTimeout(() => setSuccessMsg(''), 4000);
       }
@@ -156,7 +157,7 @@ const AdminManagement = () => {
       </div>
 
       {successMsg && (
-        <div style={{ background: '#d1fae5', color: '#065f46', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+        <div style={{ background: 'var(--badge-success-bg)', color: 'var(--badge-success-text)', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
           <CheckCircle size={18} />
           <span>{successMsg}</span>
         </div>
@@ -208,7 +209,7 @@ const AdminManagement = () => {
                 ) : adminsList.map((adm) => (
                   <tr key={adm._id}>
                     <td>
-                      <div style={{ fontWeight: '700', color: 'var(--primary)' }}>{adm.name}</div>
+                      <div style={{ fontWeight: '700', color: 'var(--text-heading)' }}>{adm.name}</div>
                       {adm._id === admin?._id && (
                         <span className="badge badge-gold" style={{ fontSize: '0.65rem', marginTop: '2px' }}>
                           Current Session
@@ -341,7 +342,7 @@ const AdminManagement = () => {
               style={{ maxWidth: '520px' }}
             >
             <div className="modal-header">
-              <h2 style={{ fontSize: '1.3rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '1.3rem', color: 'var(--text-heading)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <UserPlus size={20} style={{ color: 'var(--accent)' }} />
                 Create New Admin Account
               </h2>
@@ -351,7 +352,7 @@ const AdminManagement = () => {
             </div>
 
             {errorMsg && (
-              <div style={{ background: '#fee2e2', color: '#991b1b', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
+              <div style={{ background: 'var(--badge-danger-bg)', color: 'var(--badge-danger-text)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
                 {errorMsg}
               </div>
             )}
@@ -399,11 +400,12 @@ const AdminManagement = () => {
               <div className="form-group">
                 <label className="form-label">Initial Password (min 6 chars) *</label>
                 <input
-                  type="text"
+                  type="password"
+                  minLength={6}
                   required
                   className="form-input"
                   style={{ paddingLeft: '14px' }}
-                  placeholder="Agent@123456"
+                  placeholder="Enter secure password"
                   value={newAdminPassword}
                   onChange={(e) => setNewAdminPassword(e.target.value)}
                 />

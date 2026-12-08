@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Bed, Bath, Maximize2, Heart, CheckCircle2 } from 'lucide-react';
 import { formatINR } from '../utils/formatters';
 import { useAuth } from '../hooks/useAuth';
-import { SPRING_SNAPPY } from './MotionPrimitives';
+import { Tilt3DCard } from './MotionPrimitives';
 
 const PropertyCard = ({ property }) => {
   const { isAuthenticated, isAdmin, isSavedProperty, toggleSavedProperty } = useAuth();
@@ -30,10 +30,9 @@ const PropertyCard = ({ property }) => {
       : 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80';
 
   return (
-    <motion.div
+    <Tilt3DCard
       className="property-card"
-      whileHover={{ y: -7 }}
-      transition={SPRING_SNAPPY}
+      maxTilt={5}
       style={{ height: '100%' }}
     >
       <Link to={`/properties/${property._id}`} className="property-card-image-wrap">
@@ -57,7 +56,7 @@ const PropertyCard = ({ property }) => {
         <motion.button
           whileHover={{ scale: 1.15 }}
           whileTap={{ scale: 0.85 }}
-          animate={isSaved ? { scale: [1, 1.3, 1] } : { scale: 1 }}
+          animate={isSaved ? { scale: [1, 1.32, 1] } : { scale: 1 }}
           transition={{ duration: 0.3 }}
           className={`property-card-save-btn ${isSaved ? 'active' : ''}`}
           onClick={handleFavoriteClick}
@@ -126,7 +125,7 @@ const PropertyCard = ({ property }) => {
           </Link>
         </div>
       </div>
-    </motion.div>
+    </Tilt3DCard>
   );
 };
 

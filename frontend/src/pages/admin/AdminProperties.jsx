@@ -239,14 +239,14 @@ const AdminProperties = () => {
       </div>
 
       {successMsg && (
-        <div style={{ background: '#d1fae5', color: '#065f46', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+        <div style={{ background: 'var(--badge-success-bg)', color: 'var(--badge-success-text)', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
           <CheckCircle size={18} />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Filter and Search Bar */}
-      <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', marginBottom: '24px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+      <div style={{ background: 'var(--bg-card)', padding: '16px 20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', marginBottom: '24px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 250px', position: 'relative' }}>
           <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94a3b8' }} />
           <input
@@ -307,7 +307,7 @@ const AdminProperties = () => {
                 properties.map((prop) => (
                   <tr key={prop._id}>
                     <td>
-                      <div style={{ fontWeight: '700', color: 'var(--primary)', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--text-heading)', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {prop.title}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
@@ -389,7 +389,7 @@ const AdminProperties = () => {
               className="modal-content"
             >
             <div className="modal-header">
-              <h2 style={{ fontSize: '1.4rem', color: 'var(--primary)' }}>
+              <h2 style={{ fontSize: '1.4rem', color: 'var(--text-heading)' }}>
                 {editingId ? 'Edit Property Listing' : 'Create New Luxury Property Listing'}
               </h2>
               <button className="modal-close-btn" onClick={() => setModalOpen(false)}>
@@ -398,7 +398,7 @@ const AdminProperties = () => {
             </div>
 
             {errorMsg && (
-              <div style={{ background: '#fee2e2', color: '#991b1b', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
+              <div style={{ background: 'var(--badge-danger-bg)', color: 'var(--badge-danger-text)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.85rem' }}>
                 {errorMsg}
               </div>
             )}
@@ -621,9 +621,9 @@ const AdminProperties = () => {
                           fontSize: '0.8rem',
                           fontWeight: '600',
                           cursor: 'pointer',
-                          background: isChecked ? 'var(--primary)' : '#f1f5f9',
+                          background: isChecked ? 'var(--accent)' : 'var(--bg-subtle)',
                           color: isChecked ? '#fff' : 'var(--text-main)',
-                          border: isChecked ? '1px solid var(--primary)' : '1px solid #e2e8f0'
+                          border: isChecked ? '1px solid var(--accent)' : '1px solid var(--border-color)'
                         }}
                       >
                         {isChecked ? '✓ ' : '+ '} {am}

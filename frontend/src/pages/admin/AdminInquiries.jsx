@@ -150,7 +150,7 @@ const AdminInquiries = () => {
                     <tr
                       key={inq._id}
                       style={{
-                        backgroundColor: selectedInquiry?._id === inq._id ? '#f1f5f9' : 'transparent',
+                        backgroundColor: selectedInquiry?._id === inq._id ? 'var(--bg-subtle)' : 'transparent',
                         cursor: 'pointer'
                       }}
                       onClick={() => setSelectedInquiry(inq)}
@@ -160,7 +160,7 @@ const AdminInquiries = () => {
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{inq.phone}</div>
                       </td>
                       <td>
-                        <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--primary)' }}>
+                        <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-heading)' }}>
                           {inq.property ? inq.property.title : 'General Consultation'}
                         </div>
                         {inq.property && (
@@ -223,10 +223,10 @@ const AdminInquiries = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 24 }}
               transition={{ duration: 0.28, ease: LUXURY_EASE }}
-              style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}
+              style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)', padding: '24px', boxShadow: 'var(--shadow-sm)' }}
             >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '1.2rem', color: 'var(--primary)' }}>Inquiry Details</h3>
+              <h3 style={{ fontSize: '1.2rem', color: 'var(--text-heading)' }}>Inquiry Details</h3>
               <button
                 onClick={() => setSelectedInquiry(null)}
                 style={{ background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}
@@ -235,8 +235,8 @@ const AdminInquiries = () => {
               </button>
             </div>
 
-            <div style={{ marginBottom: '16px', padding: '14px', background: '#f8fafc', borderRadius: 'var(--radius-md)' }}>
-              <div style={{ fontWeight: '700', fontSize: '1.05rem', color: 'var(--primary)' }}>
+            <div style={{ marginBottom: '16px', padding: '14px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
+              <div style={{ fontWeight: '700', fontSize: '1.05rem', color: 'var(--text-heading)' }}>
                 {selectedInquiry.name}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -253,7 +253,7 @@ const AdminInquiries = () => {
               <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                 Client Message:
               </span>
-              <p style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--text-main)', background: '#fff', border: '1px solid #e2e8f0', padding: '12px', borderRadius: 'var(--radius-sm)' }}>
+              <p style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--text-main)', background: 'var(--bg-subtle)', border: '1px solid var(--border-color)', padding: '12px', borderRadius: 'var(--radius-sm)' }}>
                 "{selectedInquiry.message}"
               </p>
             </div>
@@ -270,7 +270,7 @@ const AdminInquiries = () => {
                   </div>
                 ) : (
                   selectedInquiry.adminNotes.map((note, idx) => (
-                    <div key={idx} style={{ background: '#f8fafc', padding: '10px', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--accent)', fontSize: '0.85rem' }}>
+                    <div key={idx} style={{ background: 'var(--bg-subtle)', padding: '10px', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--accent)', fontSize: '0.85rem' }}>
                       <div>{note.note}</div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-light)', marginTop: '4px' }}>
                         By {note.author} • {formatTimeAgo(note.createdAt)}

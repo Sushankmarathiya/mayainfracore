@@ -153,23 +153,31 @@ const AdminDashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {stats?.recentInquiries?.map((inq) => (
-                      <tr key={inq._id}>
-                        <td>
-                          <div style={{ fontWeight: '600' }}>{inq.name}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{inq.phone}</div>
-                        </td>
-                        <td>{inq.inquiryType}</td>
-                        <td>
-                          <span className={`badge ${inq.status === 'New' ? 'badge-gold' : inq.status === 'In Progress' ? 'badge-info' : 'badge-success'}`}>
-                            {inq.status}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                          {formatTimeAgo(inq.createdAt)}
+                    {!stats?.recentInquiries || stats.recentInquiries.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                          No client inquiries received yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      stats.recentInquiries.map((inq) => (
+                        <tr key={inq._id}>
+                          <td>
+                            <div style={{ fontWeight: '600' }}>{inq.name}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{inq.phone}</div>
+                          </td>
+                          <td>{inq.inquiryType}</td>
+                          <td>
+                            <span className={`badge ${inq.status === 'New' ? 'badge-gold' : inq.status === 'In Progress' ? 'badge-info' : 'badge-success'}`}>
+                              {inq.status}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            {formatTimeAgo(inq.createdAt)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -195,21 +203,29 @@ const AdminDashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {stats?.recentProperties?.map((prop) => (
-                      <tr key={prop._id}>
-                        <td>
-                          <div style={{ fontWeight: '600' }}>{prop.title}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{prop.location?.city}</div>
-                        </td>
-                        <td>{prop.propertyType}</td>
-                        <td style={{ fontWeight: '700', color: 'var(--accent)' }}>
-                          {formatINR(prop.price)}
-                        </td>
-                        <td>
-                          <span className="badge badge-success">{prop.status}</span>
+                    {!stats?.recentProperties || stats.recentProperties.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                          No property listings published yet.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      stats.recentProperties.map((prop) => (
+                        <tr key={prop._id}>
+                          <td>
+                            <div style={{ fontWeight: '600' }}>{prop.title}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{prop.location?.city}</div>
+                          </td>
+                          <td>{prop.propertyType}</td>
+                          <td style={{ fontWeight: '700', color: 'var(--accent)' }}>
+                            {formatINR(prop.price)}
+                          </td>
+                          <td>
+                            <span className="badge badge-success">{prop.status}</span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

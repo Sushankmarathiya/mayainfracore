@@ -27,7 +27,7 @@ const PropertyFilter = ({ filters, onChange, onReset, availableCities = [] }) =>
 
   return (
     <div className="filter-card">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', color: 'var(--primary)', fontWeight: '700' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', color: 'var(--text-heading)', fontWeight: '700' }}>
         <Filter size={18} style={{ color: 'var(--accent)' }} />
         <span>Filter Properties</span>
       </div>

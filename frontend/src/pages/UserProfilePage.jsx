@@ -65,21 +65,21 @@ const UserProfilePage = () => {
   return (
     <div style={{ maxWidth: '800px', margin: '40px auto 80px', padding: '0 24px' }}>
       <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '2.2rem', color: 'var(--primary)' }}>My Profile & Preferences</h1>
+        <h1 style={{ fontSize: '2.2rem', color: 'var(--text-heading)' }}>My Profile & Preferences</h1>
         <p style={{ color: 'var(--text-muted)' }}>Customize your property alerts and investment criteria.</p>
       </div>
 
       {savedSuccess && (
-        <div style={{ background: '#d1fae5', color: '#065f46', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+        <div style={{ background: 'var(--badge-success-bg)', color: 'var(--badge-success-text)', padding: '14px 18px', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
           <CheckCircle2 size={18} />
           <span>Your preferences have been updated successfully!</span>
         </div>
       )}
 
-      <div style={{ background: '#ffffff', borderRadius: 'var(--radius-lg)', padding: '32px', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+      <div style={{ background: 'var(--bg-card)', borderRadius: 'var(--radius-lg)', padding: '32px', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
         <form onSubmit={handleSubmit}>
           {/* Personal Info */}
-          <h3 style={{ fontSize: '1.2rem', color: 'var(--primary)', marginBottom: '18px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-heading)', marginBottom: '18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
             Account Information
           </h3>
 
@@ -107,7 +107,7 @@ const UserProfilePage = () => {
                   className="form-input"
                   value={user.phone}
                   disabled
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed' }}
+                  style={{ backgroundColor: 'var(--bg-subtle)', cursor: 'not-allowed', opacity: 0.7 }}
                 />
               </div>
             </div>
@@ -128,7 +128,7 @@ const UserProfilePage = () => {
           </div>
 
           {/* Preferences */}
-          <h3 style={{ fontSize: '1.2rem', color: 'var(--primary)', margin: '28px 0 18px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
+          <h3 style={{ fontSize: '1.2rem', color: 'var(--text-heading)', margin: '28px 0 18px', borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
             Real Estate Preferences
           </h3>
 
@@ -150,9 +150,9 @@ const UserProfilePage = () => {
                       fontSize: '0.85rem',
                       fontWeight: '600',
                       cursor: 'pointer',
-                      background: isSelected ? 'var(--primary)' : '#f1f5f9',
+                      background: isSelected ? 'var(--accent)' : 'var(--bg-subtle)',
                       color: isSelected ? '#ffffff' : 'var(--text-main)',
-                      border: isSelected ? '1px solid var(--primary)' : '1px solid #e2e8f0',
+                      border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border-color)',
                       transition: 'all 0.15s'
                     }}
                   >
@@ -181,9 +181,9 @@ const UserProfilePage = () => {
                       fontSize: '0.85rem',
                       fontWeight: '600',
                       cursor: 'pointer',
-                      background: isSelected ? 'var(--accent)' : '#f1f5f9',
+                      background: isSelected ? 'var(--accent)' : 'var(--bg-subtle)',
                       color: isSelected ? '#ffffff' : 'var(--text-main)',
-                      border: isSelected ? '1px solid var(--accent)' : '1px solid #e2e8f0',
+                      border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border-color)',
                       transition: 'all 0.15s'
                     }}
                   >
